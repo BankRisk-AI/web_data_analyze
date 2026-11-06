@@ -1,0 +1,100 @@
+// Mirror of the models in openapi.yaml (and eba_ingest/api.py). Keep both in sync.
+export interface Pair { year: number; quarter: number; banks: number; rows: number }
+export interface FileReport {
+  name: string; size_bytes: number; sha256: string; file_type: string; recognised?: boolean | null; encoding: string;
+  rows?: number | null; aggregate_rows?: number | null; columns?: string[] | null; reason?: string | null;
+  staging_table?: string | null; file_id?: number | null; pairs: Pair[]; warnings: string[];
+}
+export type ImportStatus = "uploaded" | "rejected" | "validated" | "approved" | "loaded" | "failed" | "cancelled" | "validating" | "loading";
+export interface ImportDetail {
+  import_id: number; status: ImportStatus; files: FileReport[]; seconds?: number;
+  error?: string | null; edition_label?: string | null; created_at?: string | null; created_by?: string | null;
+  has_staging: boolean; job_id?: number | null; job_status?: string | null; progress?: number; progress_message?: string | null;
+}
+export interface ImportSummary {
+  import_id: number; status: ImportStatus; edition_label: string | null; created_at: string; created_by: string | null;
+  files: number; file_names: string[]; error: string | null; has_staging: boolean;
+  job_status?: string | null; progress?: number; progress_message?: string | null;
+}
+export interface AppConfig { max_upload_mb: number; accepted_extensions: string[]; authentication: boolean }
+export interface Problem { type?: string; title: string; status: number; detail?: string | null }
+
+export interface QueueState { pending: number; processing: number; failed_last_24h: number; oldest_pending_seconds?: number | null }
+export interface Health { status: string; version: string; database: boolean; modules: string[]; queue?: QueueState | null; worker_hint?: string | null }
+export interface ProblemType { type: string; status: number; title: string }
+export interface Meta { import_statuses: string[]; job_statuses: string[]; job_kinds: string[]; file_types: string[]; problem_types: ProblemType[] }
+export interface JobInfo {
+  job_id: number; import_id: number; kind: string; status: string; progress: number; message?: string | null;
+  error?: string | null; created_at: string; started_at?: string | null; finished_at?: string | null;
+}
+export interface DroppedStaging { dropped: number }
+
+export interface ColumnInfo { name: string; role: string; position?: number | null }
+export interface PeriodInfo { period: string; year: number; quarter: number; banks: number; rows: number }
+export interface DatasetSummary {
+  file_id: number; import_id: number; file_name: string; file_type: string; rows: number;
+  columns: ColumnInfo[]; periods: PeriodInfo[];
+}
+export interface PreviewPage {
+  file_id: number; columns: ColumnInfo[]; rows: Record<string, unknown>[]; total: number;
+  page: number; page_size: number; pages: number; sort?: string | null; order: string; elapsed_ms: number;
+}
+export interface ItemRow {
+  item: string; label?: string | null; rows: number; banks: number; null_amount: number;
+  non_numeric_amount: number; labels: number;
+}
+export interface ItemPage { file_id: number; items: ItemRow[]; total: number; page: number; page_size: number; pages: number; elapsed_ms: number }
+export interface TopValue { value?: string | null; count: number }
+export interface ColumnProfile {
+  name: string; role: string; non_null: number; nulls: number; null_pct: number;
+  distinct?: number | null; min_length?: number | null; max_length?: number | null; top_values: TopValue[];
+}
+export interface AmountSummary {
+  numeric: number; non_numeric: number; min?: number | null; max?: number | null; mean?: number | null;
+}
+export interface ProfileResponse { file_id: number; rows: number; columns: ColumnProfile[]; amount: AmountSummary; elapsed_ms: number }
+export interface NullGroup {
+  group: string; label?: string | null; rows: number; nulls: Record<string, number>; null_pct: Record<string, number>;
+}
+export interface NullAnalysis { file_id: number; by: string; columns: string[]; groups: NullGroup[]; elapsed_ms: number }
+export interface HistogramBin { x0: number; x1: number; count: number }
+export interface HistogramStats {
+  min: number; p01: number; p25: number; median: number; p75: number; p99: number; max: number; mean: number; std?: number | null;
+}
+export interface ValueRange { lo: number; hi: number }
+export interface HistogramResponse {
+  file_id: number; item: string; label?: string | null; period?: string | null; rows: number; n: number;
+  nulls: number; non_numeric: number; non_positive: number; scale: string; clip: string; bins: HistogramBin[];
+  stats?: HistogramStats | null; range?: ValueRange | null; outside: number; note?: string | null; elapsed_ms: number;
+}
+export interface ScatterAxis { item: string; period: string; label?: string | null }
+export interface ScatterPoint { lei: string; country?: string | null; x: number; y: number }
+export interface ScatterStats { pearson?: number | null; spearman?: number | null }
+export interface ScatterResponse {
+  file_id: number; agg: string; x: ScatterAxis; y: ScatterAxis; n_pairs: number; points: ScatterPoint[];
+  sampled: boolean; max_points: number; stats: ScatterStats; elapsed_ms: number;
+}
+export interface RuleInfo { id: string; title: string; severity: string; description: string }
+export interface ProcessingConfig {
+  default_page_size: number; max_page_size: number; default_bins: number; max_bins: number;
+  default_scatter_points: number; max_scatter_points: number; max_top_values: number; query_timeout_seconds: number;
+  aggregations: string[]; scales: string[]; clips: string[]; severities: string[]; column_roles: string[]; validation_rules: RuleInfo[];
+}
+export interface IssueModel {
+  rule: string; title: string; severity: string; status: string; affected_rows: number; detail: string; examples: Record<string, unknown>[];
+}
+export interface FileValidationModel {
+  file_id: number; file_name: string; file_type: string; rows: number; errors: number; warnings: number; infos: number; issues: IssueModel[];
+}
+export interface ValidationSummary { errors: number; warnings: number; infos: number; can_proceed: boolean }
+export interface ValidationReportModel {
+  import_id: number; generated_at: string; seconds: number; summary: ValidationSummary; files: FileValidationModel[];
+}
+export interface ValidationJob {
+  job_id: number; status: string; progress: number; message?: string | null; error?: string | null;
+  created_at: string; finished_at?: string | null;
+}
+export interface ValidationQueued { job_id: number; status: string; created: boolean }
+export interface ValidationState {
+  import_id: number; import_status?: string | null; job?: ValidationJob | null; report?: ValidationReportModel | null;
+}

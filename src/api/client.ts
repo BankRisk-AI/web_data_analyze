@@ -1,0 +1,95 @@
+import type {
+  AppConfig, DatasetSummary, DroppedStaging, Health, HistogramResponse, ImportDetail, ImportSummary, ItemPage,
+  JobInfo, Meta, NullAnalysis, PreviewPage, ProcessingConfig, ProfileResponse, Problem, ScatterResponse,
+  ValidationQueued, ValidationState,
+} from "./types";
+
+/** Raised for every non-2xx answer; carries the RFC 9457 problem details sent by the server. */
+export class ApiError extends Error {
+  constructor(public problem: Problem) { super(problem.title); this.name = "ApiError"; }
+}
+
+async function problemFrom(res: Response): Promise<Problem> {
+  try {
+    const j = await res.json();
+    return { type: j.type, title: j.title ?? res.statusText, status: j.status ?? res.status, detail: j.detail };
+  } catch {
+    return { title: res.statusText || "Request failed", status: res.status };
+  }
+}
+
+type QueryValue = string | number | boolean | null | undefined | (string | number)[];
+function withQuery(path: string, query?: Record<string, QueryValue>): string {
+  if (!query) return path;
+  const params = new URLSearchParams();
+  Object.entries(query).forEach(([key, value]) => {
+    if (value === undefined || value === null) return;
+    (Array.isArray(value) ? value : [value]).forEach((item) => params.append(key, String(item)));
+  });
+  const suffix = params.toString();
+  return suffix ? `${path}?${suffix}` : path;
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(`/api${path}`, init);
+  if (!res.ok) throw new ApiError(await problemFrom(res));
+  return (await res.json()) as T;
+}
+
+/** Upload with progress: fetch cannot report upload progress, XMLHttpRequest can. */
+export function uploadFiles(files: File[], edition: string, onProgress: (loaded: number, total: number) => void): Promise<ImportDetail> {
+  return new Promise((resolve, reject) => {
+    const form = new FormData();
+    files.forEach((f) => form.append("files", f));
+    if (edition.trim()) form.append("edition", edition.trim());
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", "/api/imports");
+    xhr.upload.onprogress = (e) => { if (e.lengthComputable) onProgress(e.loaded, e.total); };
+    xhr.onerror = () => reject(new ApiError({ title: "Cannot reach the loading module", status: 0, detail: "Is `python -m eba_ingest serve` running?" }));
+    xhr.onload = () => {
+      let body: unknown = null;
+      try { body = JSON.parse(xhr.responseText); } catch { /* not JSON */ }
+      if (xhr.status >= 200 && xhr.status < 300) resolve(body as ImportDetail);
+      else {
+        const j = (body ?? {}) as Partial<Problem>;
+        reject(new ApiError({ type: j.type, title: j.title ?? "Request failed", status: j.status ?? xhr.status, detail: j.detail }));
+      }
+    };
+    xhr.send(form);
+  });
+}
+
+export const api = {
+  health: () => request<Health>("/health"),
+  meta: () => request<Meta>("/meta"),
+  job: (id: number) => request<JobInfo>(`/jobs/${id}`),
+  importJobs: (id: number) => request<JobInfo[]>(`/imports/${id}/jobs`),
+  config: () => request<AppConfig>("/config"),
+  imports: () => request<ImportSummary[]>("/imports"),
+  importOne: (id: number) => request<ImportDetail>(`/imports/${id}`),
+  dropStaging: (id: number) => request<DroppedStaging>(`/imports/${id}/staging`, { method: "DELETE" }),
+  upload: uploadFiles,
+  processingConfig: () => request<ProcessingConfig>("/processing/config"),
+  datasets: (importId: number) => request<DatasetSummary[]>(`/imports/${importId}/datasets`),
+  dataset: (fileId: number) => request<DatasetSummary>(`/datasets/${fileId}`),
+  preview: (fileId: number, query?: {
+    page?: number; page_size?: number; sort?: string; order?: "asc" | "desc"; period?: string;
+    lei?: string; item?: string; dim?: string[]; exclude_aggregate?: boolean;
+  }) => request<PreviewPage>(withQuery(`/datasets/${fileId}/preview`, query)),
+  items: (fileId: number, query?: { q?: string; page?: number; page_size?: number; period?: string; exclude_aggregate?: boolean }) =>
+    request<ItemPage>(withQuery(`/datasets/${fileId}/items`, query)),
+  profile: (fileId: number, query?: { distinct?: boolean; top?: number; period?: string; exclude_aggregate?: boolean }) =>
+    request<ProfileResponse>(withQuery(`/datasets/${fileId}/profile`, query)),
+  nulls: (fileId: number, query?: { by?: "period" | "item"; columns?: string[]; limit?: number; exclude_aggregate?: boolean }) =>
+    request<NullAnalysis>(withQuery(`/datasets/${fileId}/nulls`, query)),
+  histogram: (fileId: number, query: {
+    item: string; period?: string; bins?: number; scale?: "linear" | "log"; clip?: "none" | "p01-p99" | "iqr";
+    dim?: string[]; exclude_aggregate?: boolean;
+  }) => request<HistogramResponse>(withQuery(`/datasets/${fileId}/histogram`, query)),
+  scatter: (fileId: number, query: {
+    x_item: string; y_item: string; x_period: string; y_period: string;
+    agg?: "single" | "sum" | "mean" | "min" | "max"; dim?: string[]; max_points?: number; exclude_aggregate?: boolean;
+  }) => request<ScatterResponse>(withQuery(`/datasets/${fileId}/scatter`, query)),
+  queueValidation: (importId: number) => request<ValidationQueued>(`/imports/${importId}/validation`, { method: "POST" }),
+  validation: (importId: number) => request<ValidationState>(`/imports/${importId}/validation`),
+};
