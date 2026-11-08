@@ -1,6 +1,6 @@
 import type {
   AppConfig, DatasetSummary, DroppedStaging, Health, HistogramResponse, ImportDetail, ImportSummary, ItemPage,
-  JobInfo, Meta, NullAnalysis, PreviewPage, ProcessingConfig, ProfileResponse, Problem, ScatterResponse,
+  JobInfo, LoadQueued, Meta, NullAnalysis, PreviewPage, ProcessingConfig, ProfileResponse, Problem, PublicPeriod, PublicPreview, ScatterResponse,
   ValidationQueued, ValidationState,
 } from "./types";
 
@@ -68,8 +68,12 @@ export const api = {
   imports: () => request<ImportSummary[]>("/imports"),
   importOne: (id: number) => request<ImportDetail>(`/imports/${id}`),
   dropStaging: (id: number) => request<DroppedStaging>(`/imports/${id}/staging`, { method: "DELETE" }),
+  queueLoad: (id: number) => request<LoadQueued>(`/imports/${id}/load`, { method: "POST" }),
   upload: uploadFiles,
   processingConfig: () => request<ProcessingConfig>("/processing/config"),
+  periods: () => request<PublicPeriod[]>("/periods"),
+  publicPreview: (versionId: number, dataset: string, query?: { page?: number; page_size?: number }) =>
+    request<PublicPreview>(withQuery(`/versions/${versionId}/datasets/${encodeURIComponent(dataset)}/preview`, query)),
   datasets: (importId: number) => request<DatasetSummary[]>(`/imports/${importId}/datasets`),
   dataset: (fileId: number) => request<DatasetSummary>(`/datasets/${fileId}`),
   preview: (fileId: number, query?: {

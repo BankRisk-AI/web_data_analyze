@@ -17,6 +17,7 @@ export interface ImportSummary {
   job_status?: string | null; progress?: number; progress_message?: string | null;
 }
 export interface AppConfig { max_upload_mb: number; accepted_extensions: string[]; authentication: boolean }
+export interface LoadQueued { job_id: number; status: string; created: boolean }
 export interface Problem { type?: string; title: string; status: number; detail?: string | null }
 
 export interface QueueState { pending: number; processing: number; failed_last_24h: number; oldest_pending_seconds?: number | null }
@@ -97,4 +98,12 @@ export interface ValidationJob {
 export interface ValidationQueued { job_id: number; status: string; created: boolean }
 export interface ValidationState {
   import_id: number; import_status?: string | null; job?: ValidationJob | null; report?: ValidationReportModel | null;
+}
+export interface PublicPeriod {
+  version_id: number; year: number; quarter: number; period_end: string; import_id: number;
+  rows_oth: number; rows_cre: number; rows_mrk: number;
+}
+export interface PublicPreview {
+  version_id: number; dataset: string; columns: string[]; rows: Record<string, unknown>[];
+  total: number; page: number; page_size: number; pages: number;
 }

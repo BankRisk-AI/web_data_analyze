@@ -46,7 +46,7 @@ export function ImportReport({ report }: { report: ImportDetail }) {
           {f.warnings.map((w) => <div key={w} className="warning" role="alert">{w}</div>)}
         </div>
       ))}
-      {report.status === "uploaded" && <p className="muted">The data are staged and wait for the preparation module (not available yet). The aggregate bucket is only counted here; it is removed in the next module.</p>}
+      {report.status === "uploaded" && <p className="muted">The data are staged and ready for validation. Aggregate rows are retained in staging and can be excluded by processing queries.</p>}
     </section>
   );
 }

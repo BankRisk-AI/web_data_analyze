@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api/client";
-import type { DatasetSummary, HistogramResponse, ImportSummary, ItemPage, NullAnalysis, PreviewPage, ProfileResponse, ScatterResponse, ValidationState } from "../api/types";
+import type { DatasetSummary, HistogramResponse, ImportSummary, ItemPage, NullAnalysis, PreviewPage, ProfileResponse, ProcessingConfig, ScatterResponse, ValidationState } from "../api/types";
 import { Badge, ErrorBox, Spinner, statusKind } from "../components/Common";
 
 type Tab = "preview" | "profile" | "nulls" | "histogram" | "scatter" | "validation";
@@ -17,17 +17,27 @@ export function ProcessingPage() {
   const [fileId, setFileId] = useState<number | null>(null);
   const [tab, setTab] = useState<Tab>("preview");
   const [error, setError] = useState<unknown>(null);
+  const [config, setConfig] = useState<ProcessingConfig | null>(null);
+  const [datasetDetails, setDatasetDetails] = useState<DatasetSummary | null>(null);
 
-  useEffect(() => { api.imports().then((items) => { setImports(items); setImportId(items[0]?.import_id ?? null); }).catch(setError); }, []);
+  useEffect(() => {
+    Promise.all([api.imports(), api.processingConfig()])
+      .then(([items, processingConfig]) => { setImports(items); setImportId(items[0]?.import_id ?? null); setConfig(processingConfig); })
+      .catch(setError);
+  }, []);
   useEffect(() => {
     if (importId === null) return;
     setFileId(null); setDatasets([]);
     api.datasets(importId).then((items) => { setDatasets(items); setFileId(items[0]?.file_id ?? null); }).catch(setError);
   }, [importId]);
   const selected = datasets.find((d) => d.file_id === fileId) ?? null;
+  useEffect(() => {
+    if (fileId === null) { setDatasetDetails(null); return; }
+    api.dataset(fileId).then(setDatasetDetails).catch(setError);
+  }, [fileId]);
 
   return <div>
-    <div className="processing-heading"><div><h1>Data processing</h1><p className="muted">Explore staged EBA data and validate an import.</p></div><Link to="/imports">Back to imports</Link></div>
+    <div className="processing-heading"><div><h1>Data processing</h1><p className="muted">Explore staged EBA data and validate an import.</p>{config && <p className="muted">Server limits: {config.max_page_size.toLocaleString()} rows/page, {config.max_bins} histogram bins, {config.max_scatter_points.toLocaleString()} scatter points.</p>}</div><Link to="/imports">Back to imports</Link></div>
     <ErrorBox error={error} />
     <div className="processing-selectors row gap">
       <label>Import
@@ -42,7 +52,7 @@ export function ProcessingPage() {
           {datasets.map((d) => <option key={d.file_id} value={d.file_id}>{d.file_name} · {d.rows.toLocaleString()} rows</option>)}
         </select>
       </label>
-      {selected && <span className="muted">{selected.columns.length} columns · {selected.periods.length} periods</span>}
+      {selected && <span className="muted">{(datasetDetails ?? selected).columns.length} columns · {(datasetDetails ?? selected).periods.length} periods</span>}
     </div>
     {!imports.length && <Spinner label="Loading imports ..." />}
     {imports.length > 0 && !datasets.length && <div className="warning">This import has no staged datasets. Load an import first or keep its staging tables.</div>}
