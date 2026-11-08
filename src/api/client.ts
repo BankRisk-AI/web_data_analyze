@@ -1,6 +1,7 @@
 import type {
   AppConfig, DatasetSummary, DroppedStaging, Health, HistogramResponse, ImportDetail, ImportSummary, ItemPage,
   JobInfo, LoadQueued, Meta, NullAnalysis, PreviewPage, ProcessingConfig, ProfileResponse, Problem, PublicPeriod, PublicPreview, ScatterResponse,
+  PublicAggregate, PublicDataset, PublicHistogram, PublicProfile, PublicScatter,
   ValidationQueued, ValidationState,
 } from "./types";
 
@@ -74,6 +75,18 @@ export const api = {
   periods: () => request<PublicPeriod[]>("/periods"),
   publicPreview: (versionId: number, dataset: string, query?: { page?: number; page_size?: number }) =>
     request<PublicPreview>(withQuery(`/versions/${versionId}/datasets/${encodeURIComponent(dataset)}/preview`, query)),
+  publicAnalysisPeriods: () => request<PublicPeriod[]>("/public/periods"),
+  publicAnalysisPreview: (versionId: number, dataset: PublicDataset, query?: { page?: number; page_size?: number }) =>
+    request<PublicPreview>(withQuery(`/public/versions/${versionId}/datasets/${encodeURIComponent(dataset)}/preview`, query)),
+  publicProfile: (versionId: number, dataset: PublicDataset) =>
+    request<PublicProfile>(`/public/versions/${versionId}/datasets/${encodeURIComponent(dataset)}/profile`),
+  publicHistogram: (versionId: number, dataset: PublicDataset, query: { item: string; period: string; bins?: number }) =>
+    request<PublicHistogram>(withQuery(`/public/versions/${versionId}/datasets/${encodeURIComponent(dataset)}/histogram`, query)),
+  publicAggregate: (versionId: number, dataset: PublicDataset, query: {
+    item: string; period: string; function?: "sum" | "avg" | "min" | "max" | "count";
+  }) => request<PublicAggregate>(withQuery(`/public/versions/${versionId}/datasets/${encodeURIComponent(dataset)}/aggregate`, query)),
+  publicScatter: (versionId: number, dataset: PublicDataset, query: { item_x: string; item_y: string; period: string }) =>
+    request<PublicScatter>(withQuery(`/public/versions/${versionId}/datasets/${encodeURIComponent(dataset)}/scatter`, query)),
   datasets: (importId: number) => request<DatasetSummary[]>(`/imports/${importId}/datasets`),
   dataset: (fileId: number) => request<DatasetSummary>(`/datasets/${fileId}`),
   preview: (fileId: number, query?: {

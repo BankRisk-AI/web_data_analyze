@@ -107,3 +107,20 @@ export interface PublicPreview {
   version_id: number; dataset: string; columns: string[]; rows: Record<string, unknown>[];
   total: number; page: number; page_size: number; pages: number;
 }
+export type PublicDataset = "oth" | "cre" | "mrk" | "tr_oth" | "tr_cre" | "tr_mrk";
+export interface PublicProfile {
+  version_id: number; dataset: string; rows: number;
+  columns: Record<string, unknown>[]; amount: Record<string, unknown>;
+}
+export interface PublicHistogram {
+  version_id: number; dataset: string; item: string; period: string; rows: number;
+  bins: Record<string, unknown>[]; stats: Record<string, unknown>;
+}
+export interface PublicAggregate {
+  version_id: number; dataset: string; item: string; period: string;
+  function: string; value: number | null;
+}
+export interface PublicScatter {
+  version_id: number; dataset: string; item_x: string; item_y: string;
+  period: string; points: Record<string, unknown>[];
+}

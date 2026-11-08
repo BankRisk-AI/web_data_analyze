@@ -1,7 +1,15 @@
 import { useEffect, useState } from "react";
 import { api } from "../api/client";
-import type { Health, Meta, PublicPeriod, PublicPreview } from "../api/types";
+import type {
+  Health, Meta, PublicAggregate, PublicDataset, PublicHistogram, PublicPeriod, PublicPreview, PublicProfile, PublicScatter,
+} from "../api/types";
 import { Badge, ErrorBox, Spinner, statusKind } from "../components/Common";
+
+type AnalysisTab = "profile" | "histogram" | "aggregate" | "scatter";
+const analysisTabs: { id: AnalysisTab; label: string }[] = [
+  { id: "profile", label: "Profile" }, { id: "histogram", label: "Histogram" },
+  { id: "aggregate", label: "Aggregate" }, { id: "scatter", label: "Scatter" },
+];
 
 export function SystemPage() {
   const [health, setHealth] = useState<Health | null>(null);
@@ -11,19 +19,46 @@ export function SystemPage() {
   const [dataset, setDataset] = useState("");
   const [preview, setPreview] = useState<PublicPreview | null>(null);
   const [page, setPage] = useState(1);
+  const [analysisTab, setAnalysisTab] = useState<AnalysisTab>("profile");
+  const [profile, setProfile] = useState<PublicProfile | null>(null);
+  const [histogram, setHistogram] = useState<PublicHistogram | null>(null);
+  const [aggregate, setAggregate] = useState<PublicAggregate | null>(null);
+  const [scatter, setScatter] = useState<PublicScatter | null>(null);
+  const [item, setItem] = useState("");
+  const [itemY, setItemY] = useState("");
+  const [period, setPeriod] = useState("");
+  const [analysisLoading, setAnalysisLoading] = useState(false);
   const [error, setError] = useState<unknown>(null);
 
   useEffect(() => {
-    Promise.all([api.health(), api.meta(), api.periods()])
+    Promise.all([api.health(), api.meta(), api.publicAnalysisPeriods()])
       .then(([h, m, p]) => { setHealth(h); setMeta(m); setPeriods(p); setVersion(p[0]?.version_id ?? null); })
       .catch(setError);
   }, []);
   useEffect(() => {
     if (version === null || !dataset) { setPreview(null); return; }
-    api.publicPreview(version, dataset, { page, page_size: 10 }).then(setPreview).catch(setError);
+    api.publicAnalysisPreview(version, dataset as PublicDataset, { page, page_size: 10 }).then(setPreview).catch(setError);
   }, [version, dataset, page]);
 
-  const datasets = meta?.file_types.filter((name) => ["tr_oth", "tr_cre", "tr_mrk", "tr_sov"].includes(name)) ?? [];
+  useEffect(() => {
+    setProfile(null); setHistogram(null); setAggregate(null); setScatter(null);
+    if (version === null || !dataset) return;
+    api.publicProfile(version, dataset as PublicDataset).then(setProfile).catch(setError);
+  }, [version, dataset]);
+
+  const datasets = meta?.file_types.filter((name): name is PublicDataset =>
+    ["oth", "cre", "mrk", "tr_oth", "tr_cre", "tr_mrk"].includes(name),
+  ) ?? [];
+  const selectedPeriod = period || periods?.[0]?.period_end.replaceAll("-", "").slice(0, 6) || "";
+  const runAnalysis = async () => {
+    if (version === null || !dataset || !item || !selectedPeriod) return;
+    setAnalysisLoading(true); setError(null);
+    try {
+      if (analysisTab === "histogram") setHistogram(await api.publicHistogram(version, dataset as PublicDataset, { item, period: selectedPeriod }));
+      if (analysisTab === "aggregate") setAggregate(await api.publicAggregate(version, dataset as PublicDataset, { item, period: selectedPeriod }));
+      if (analysisTab === "scatter" && itemY) setScatter(await api.publicScatter(version, dataset as PublicDataset, { item_x: item, item_y: itemY, period: selectedPeriod }));
+    } catch (e) { setError(e); } finally { setAnalysisLoading(false); }
+  };
   return <div>
     <h1>System and public data</h1>
     <ErrorBox error={error} />
@@ -48,6 +83,25 @@ export function SystemPage() {
         {preview && <><div className="table-wrap"><table><thead><tr>{preview.columns.map((c) => <th key={c}>{c}</th>)}</tr></thead><tbody>{preview.rows.map((row, i) => <tr key={i}>{preview.columns.map((c) => <td key={c}>{String(row[c] ?? "")}</td>)}</tr>)}</tbody></table></div>
           <div className="row gap"><span className="muted">{preview.total.toLocaleString()} rows · page {preview.page} of {preview.pages}</span><button disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</button><button disabled={page >= preview.pages} onClick={() => setPage(page + 1)}>Next</button></div></>}
       </section>
+      <section>
+        <h2>Public analysis</h2>
+        <div className="tabs" role="tablist">{analysisTabs.map((tab) => <button key={tab.id} role="tab" aria-selected={analysisTab === tab.id} className={analysisTab === tab.id ? "active" : ""} onClick={() => setAnalysisTab(tab.id)}>{tab.label}</button>)}</div>
+        <div className="row gap">
+          <label>Item <input value={item} onChange={(e) => setItem(e.target.value)} placeholder="Indicator code" /></label>
+          {(analysisTab === "histogram" || analysisTab === "aggregate" || analysisTab === "scatter") &&
+            <label>Period <input value={period} onChange={(e) => setPeriod(e.target.value)} placeholder="YYYYMM" /></label>}
+          {analysisTab === "scatter" && <label>Y item <input value={itemY} onChange={(e) => setItemY(e.target.value)} placeholder="Indicator code" /></label>}
+          {analysisTab !== "profile" && <button className="primary" onClick={runAnalysis} disabled={analysisLoading || !dataset || !item || !selectedPeriod || (analysisTab === "scatter" && !itemY)}>{analysisLoading ? "Loading ..." : "Run analysis"}</button>}
+        </div>
+        {analysisTab === "profile" && (!profile ? <Spinner label="Loading profile ..." /> : <div className="table-wrap"><table><thead><tr><th>Column</th><th>Details</th></tr></thead><tbody>{profile.columns.map((column, index) => <tr key={index}><td>{String(column.name ?? column.column ?? index + 1)}</td><td><code>{JSON.stringify(column)}</code></td></tr>)}</tbody></table><p className="muted">{profile.rows.toLocaleString()} rows · amount <code>{JSON.stringify(profile.amount)}</code></p></div>)}
+        {analysisTab === "histogram" && histogram && <AnalysisJson title={`${histogram.item} · ${histogram.period}`} value={histogram} />}
+        {analysisTab === "aggregate" && aggregate && <p className="analysis-result"><strong>{aggregate.function}</strong> of {aggregate.item} ({aggregate.period}): <strong>{aggregate.value ?? "n/a"}</strong></p>}
+        {analysisTab === "scatter" && scatter && <AnalysisJson title={`${scatter.item_x} × ${scatter.item_y} · ${scatter.period}`} value={scatter} />}
+      </section>
     </>}
   </div>;
+}
+
+function AnalysisJson({ title, value }: { title: string; value: PublicHistogram | PublicScatter }) {
+  return <div><h3>{title}</h3><pre className="analysis-result">{JSON.stringify(value, null, 2)}</pre></div>;
 }
