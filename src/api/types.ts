@@ -2,6 +2,7 @@
 export interface Pair { year: number; quarter: number; banks: number; rows: number }
 export interface FileReport {
   name: string; size_bytes: number; sha256: string; file_type: string; recognised?: boolean | null; encoding: string;
+  seconds?: number;
   rows?: number | null; aggregate_rows?: number | null; columns?: string[] | null; reason?: string | null;
   staging_table?: string | null; file_id?: number | null; pairs: Pair[]; warnings: string[];
 }
@@ -26,6 +27,7 @@ export interface ProblemType { type: string; status: number; title: string }
 export interface Meta { import_statuses: string[]; job_statuses: string[]; job_kinds: string[]; file_types: string[]; problem_types: ProblemType[] }
 export interface JobInfo {
   job_id: number; import_id: number; kind: string; status: string; progress: number; message?: string | null;
+  attempts: number;
   error?: string | null; created_at: string; started_at?: string | null; finished_at?: string | null;
 }
 export interface DroppedStaging { dropped: number }
@@ -124,3 +126,18 @@ export interface PublicScatter {
   version_id: number; dataset: string; item_x: string; item_y: string;
   period: string; points: Record<string, unknown>[];
 }
+export interface ReportType { name: string; label: string; datasets: string[] }
+export interface ReportYear { year: number }
+export interface ReportQuarter { period: string; quarter: string; reporting_date: string }
+export interface BankSummary {
+  bank_id: number; lei: string; name: string | null; country: string | null;
+  first_period: string | null; last_period: string | null; periods: number; specialist_institution: boolean;
+}
+export interface BankList { rows: BankSummary[]; total: number; page: number; page_size: number }
+export interface FeatureDefinition {
+  name: string; label: string; formula: string; unit: string; first_period: string; risk_direction: string;
+}
+export interface PanelFeatures { features: FeatureDefinition[]; flags: Record<string, string> }
+export interface PanelSeries { bank_id: number; periods: Record<string, unknown>[] }
+export interface CrossSection { period: string; feature: string; values: Record<string, unknown>[] }
+export interface IndicatorSeries { indicator_id: number; bank_id: number; rows: Record<string, unknown>[] }

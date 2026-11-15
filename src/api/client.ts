@@ -2,7 +2,8 @@ import type {
   AppConfig, DatasetSummary, DroppedStaging, Health, HistogramResponse, ImportDetail, ImportSummary, ItemPage,
   JobInfo, LoadQueued, Meta, NullAnalysis, PreviewPage, ProcessingConfig, ProfileResponse, Problem, PublicPeriod, PublicPreview, ScatterResponse,
   PublicAggregate, PublicDataset, PublicHistogram, PublicProfile, PublicScatter,
-  ValidationQueued, ValidationState,
+  ValidationQueued, ValidationState, ReportType, ReportYear, ReportQuarter, BankList, PanelSeries, PanelFeatures,
+  CrossSection, IndicatorSeries,
 } from "./types";
 
 /** Raised for every non-2xx answer; carries the RFC 9457 problem details sent by the server. */
@@ -72,9 +73,9 @@ export const api = {
   queueLoad: (id: number) => request<LoadQueued>(`/imports/${id}/load`, { method: "POST" }),
   upload: uploadFiles,
   processingConfig: () => request<ProcessingConfig>("/processing/config"),
-  periods: () => request<PublicPeriod[]>("/periods"),
+  periods: () => request<PublicPeriod[]>("/public/periods"),
   publicPreview: (versionId: number, dataset: string, query?: { page?: number; page_size?: number }) =>
-    request<PublicPreview>(withQuery(`/versions/${versionId}/datasets/${encodeURIComponent(dataset)}/preview`, query)),
+    request<PublicPreview>(withQuery(`/public/versions/${versionId}/datasets/${encodeURIComponent(dataset)}/preview`, query)),
   publicAnalysisPeriods: () => request<PublicPeriod[]>("/public/periods"),
   publicAnalysisPreview: (versionId: number, dataset: PublicDataset, query?: { page?: number; page_size?: number }) =>
     request<PublicPreview>(withQuery(`/public/versions/${versionId}/datasets/${encodeURIComponent(dataset)}/preview`, query)),
@@ -87,6 +88,17 @@ export const api = {
   }) => request<PublicAggregate>(withQuery(`/public/versions/${versionId}/datasets/${encodeURIComponent(dataset)}/aggregate`, query)),
   publicScatter: (versionId: number, dataset: PublicDataset, query: { item_x: string; item_y: string; period: string }) =>
     request<PublicScatter>(withQuery(`/public/versions/${versionId}/datasets/${encodeURIComponent(dataset)}/scatter`, query)),
+  reportTypes: () => request<ReportType[]>("/public/report-types"),
+  reportYears: (type: string) => request<ReportYear[]>(`/public/report-types/${encodeURIComponent(type)}/years`),
+  reportQuarters: (type: string, year: number) => request<ReportQuarter[]>(`/public/report-types/${encodeURIComponent(type)}/years/${year}/quarters`),
+  banks: (query?: { page?: number; page_size?: number; country?: string; search?: string }) =>
+    request<BankList>(withQuery("/public/banks", query)),
+  bankPanel: (id: number) => request<PanelSeries>(`/public/banks/${id}/panel`),
+  panelFeatures: () => request<PanelFeatures>("/public/panel/features"),
+  crossSection: (query: { period: string; feature: string; exclude_specialist?: boolean }) =>
+    request<CrossSection>(withQuery("/public/panel/cross-section", query)),
+  indicatorSeries: (id: number, bankId: number) =>
+    request<IndicatorSeries>(withQuery(`/public/indicators/${id}/series`, { bank_id: bankId })),
   datasets: (importId: number) => request<DatasetSummary[]>(`/imports/${importId}/datasets`),
   dataset: (fileId: number) => request<DatasetSummary>(`/datasets/${fileId}`),
   preview: (fileId: number, query?: {

@@ -20,14 +20,14 @@ export function ImportReport({ report }: { report: ImportDetail }) {
       <h3>Files</h3>
       <div className="table-wrap">
         <table>
-          <thead><tr><th>File</th><th>Type</th><th>Encoding</th><th className="num">Size</th><th className="num">Rows</th><th className="num">Aggregate rows</th><th>Staging table</th></tr></thead>
+          <thead><tr><th>File</th><th>Type</th><th>Encoding</th><th className="num">Size</th><th className="num">Rows</th><th className="num">Aggregate rows</th><th className="num">Seconds</th><th>Staging table</th></tr></thead>
           <tbody>
             {report.files.map((f) => (
               <tr key={f.sha256 + f.name}>
                 <td title={f.sha256}>{f.name}</td>
                 <td>{f.recognised ? <Badge kind="ok">{f.file_type}</Badge> : <><Badge kind="bad">not recognised</Badge> <span className="muted">{f.reason}</span></>}</td>
                 <td>{f.encoding}</td><td className="num">{formatBytes(f.size_bytes)}</td>
-                <td className="num">{formatNumber(f.rows)}</td><td className="num">{formatNumber(f.aggregate_rows)}</td><td><code>{f.staging_table ?? ""}</code></td>
+                <td className="num">{formatNumber(f.rows)}</td><td className="num">{formatNumber(f.aggregate_rows)}</td><td className="num">{f.seconds ?? ""}</td><td><code>{f.staging_table ?? ""}</code></td>
               </tr>
             ))}
           </tbody>

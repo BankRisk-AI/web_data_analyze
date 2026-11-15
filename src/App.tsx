@@ -5,6 +5,7 @@ import { ImportPage, ImportsPage } from "./pages/ImportsPages";
 import { UploadPage } from "./pages/UploadPage";
 import { ProcessingPage } from "./pages/ProcessingPage";
 import { SystemPage } from "./pages/SystemPage";
+import { BankDetailPage, BanksPage, CrossSectionPage, PublicExplorePage, RawIndicatorPage } from "./pages/PublicPages";
 
 export default function App() {
   const [auth, setAuth] = useState<boolean | null>(null);
@@ -13,7 +14,7 @@ export default function App() {
     <BrowserRouter>
       <header className="topbar">
         <strong>EBA Data Explorer · Loading</strong>
-        <nav aria-label="Main"><NavLink to="/" end>Load files</NavLink><NavLink to="/imports">Imports</NavLink><NavLink to="/processing">Processing</NavLink><NavLink to="/system">Hist Data</NavLink></nav>
+        <nav aria-label="Main"><NavLink to="/" end>Load files</NavLink><NavLink to="/imports">Imports</NavLink><NavLink to="/processing">Processing</NavLink><NavLink to="/public">Public data</NavLink><NavLink to="/banks">Banks</NavLink><NavLink to="/cross-section">Cross-section</NavLink><NavLink to="/system">Hist Data</NavLink></nav>
         {auth === false && <span className="muted" title="The loading module has no login yet">development mode: no authentication</span>}
       </header>
       <main>
@@ -23,6 +24,11 @@ export default function App() {
           <Route path="/imports/:id" element={<ImportPage />} />
           <Route path="/processing" element={<ProcessingPage />} />
           <Route path="/system" element={<SystemPage />} />
+          <Route path="/public" element={<PublicExplorePage />} />
+          <Route path="/banks" element={<BanksPage />} />
+          <Route path="/banks/:id" element={<BankDetailPage />} />
+          <Route path="/cross-section" element={<CrossSectionPage />} />
+          <Route path="/indicators/:indicatorId/series" element={<RawIndicatorPage />} />
         </Routes>
       </main>
     </BrowserRouter>
