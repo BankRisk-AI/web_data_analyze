@@ -3,7 +3,7 @@ import type {
   JobInfo, LoadQueued, Meta, NullAnalysis, PreviewPage, ProcessingConfig, ProfileResponse, Problem, PublicPeriod, PublicPreview, ScatterResponse,
   PublicAggregate, PublicDataset, PublicHistogram, PublicProfile, PublicScatter,
   ValidationQueued, ValidationState, ReportType, ReportYear, ReportQuarter, BankList, PanelSeries, PanelFeatures,
-  CrossSection, IndicatorSeries,
+  CrossSection, IndicatorSeries, AlertProfile, AlertSummaryResponse, AlertListResponse, AlertDetail, BankAlerts,
 } from "./types";
 
 /** Raised for every non-2xx answer; carries the RFC 9457 problem details sent by the server. */
@@ -99,6 +99,13 @@ export const api = {
     request<CrossSection>(withQuery("/public/panel/cross-section", query)),
   indicatorSeries: (id: number, bankId: number) =>
     request<IndicatorSeries>(withQuery(`/public/indicators/${id}/series`, { bank_id: bankId })),
+  alertProfiles: () => request<AlertProfile[]>("/public/alerts/profiles"),
+  alertSummary: (profile?: string) => request<AlertSummaryResponse>(withQuery("/public/alerts/summary", { profile })),
+  alerts: (query: { period: string; profile?: string; exclude_specialist?: boolean; page?: number; page_size?: number; level?: string }) =>
+    request<AlertListResponse>(withQuery("/public/alerts", query)),
+  bankAlerts: (bankId: number, profile?: string) =>
+    request<BankAlerts>(withQuery(`/public/banks/${bankId}/alerts`, { profile })),
+  alert: (alertId: number) => request<AlertDetail>(`/public/alerts/${alertId}`),
   datasets: (importId: number) => request<DatasetSummary[]>(`/imports/${importId}/datasets`),
   dataset: (fileId: number) => request<DatasetSummary>(`/datasets/${fileId}`),
   preview: (fileId: number, query?: {

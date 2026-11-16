@@ -141,3 +141,20 @@ export interface PanelFeatures { features: FeatureDefinition[]; flags: Record<st
 export interface PanelSeries { bank_id: number; periods: Record<string, unknown>[] }
 export interface CrossSection { period: string; feature: string; values: Record<string, unknown>[] }
 export interface IndicatorSeries { indicator_id: number; bank_id: number; rows: Record<string, unknown>[] }
+export interface AlertProfile {
+  profile_name: string; version: string | null; sha: string; frozen: boolean | null;
+  created_at: string; rule_count: number; families: string[];
+}
+export interface AlertSummary { period: string; counts: Record<string, number>; shares: Record<string, number> }
+export interface AlertSummaryResponse { profile_name: string; profile_sha256: string; periods: AlertSummary[] }
+export interface AlertListItem {
+  alert_id: number; bank_id: number; lei: string; bank_name: string | null; period: string;
+  level: string; reason: string | null; family_scores: Record<string, unknown> | null;
+}
+export interface AlertListResponse { rows: AlertListItem[]; total: number; page: number; page_size: number }
+export interface AlertDetail {
+  alert_id: number; bank_id: number; version_id: number; period: string; level: string;
+  score: number | null; reason: string | null; family_scores: Record<string, unknown> | null;
+  rules: Record<string, unknown>[]; profile_name: string; profile_version: string | null; profile_sha256: string;
+}
+export interface BankAlerts { bank_id: number; rows: Record<string, unknown>[] }
