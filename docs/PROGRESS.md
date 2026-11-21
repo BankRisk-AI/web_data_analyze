@@ -21,3 +21,9 @@
 ## Backend contract
 
 - `openapi.yaml` version `0.2`, used 2026-11-16.
+
+## Done (2026-11-21)
+
+- 5f-1 done: added read-only ML API types/client methods, Models registry, model detail, job progress, and champion prediction panel.
+- The ML response schemas in `openapi.yaml` are `{}`, so stable fields are normalized defensively in the UI.
+- Next = 5f-2 (experiment wizard, options-driven); 5f-3 (champion/archive/delete actions with exact-name confirmation and protected-model affordances).

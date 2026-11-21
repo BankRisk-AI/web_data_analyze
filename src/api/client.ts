@@ -4,6 +4,7 @@ import type {
   PublicAggregate, PublicDataset, PublicHistogram, PublicProfile, PublicScatter,
   ValidationQueued, ValidationState, ReportType, ReportYear, ReportQuarter, BankList, PanelSeries, PanelFeatures,
   CrossSection, IndicatorSeries, AlertProfile, AlertSummaryResponse, AlertListResponse, AlertDetail, BankAlerts,
+  MlOptions, MlPage, MlDataset, MlExperiment, MlModel, MlPrediction,
 } from "./types";
 
 /** Raised for every non-2xx answer; carries the RFC 9457 problem details sent by the server. */
@@ -128,4 +129,16 @@ export const api = {
   }) => request<ScatterResponse>(withQuery(`/datasets/${fileId}/scatter`, query)),
   queueValidation: (importId: number) => request<ValidationQueued>(`/imports/${importId}/validation`, { method: "POST" }),
   validation: (importId: number) => request<ValidationState>(`/imports/${importId}/validation`),
+  mlOptions: () => request<MlOptions>("/ml/options"),
+  mlDatasets: (query?: { page?: number; page_size?: number }) => request<MlPage<MlDataset>>(
+    withQuery("/ml/datasets", query)),
+  mlDataset: (id: number) => request<MlDataset>(`/ml/datasets/${id}`),
+  mlExperiments: (query?: { page?: number; page_size?: number }) => request<MlPage<MlExperiment>>(
+    withQuery("/ml/experiments", query)),
+  mlExperiment: (id: number) => request<MlExperiment>(`/ml/experiments/${id}`),
+  mlModels: (query?: { page?: number; page_size?: number; status?: string }) => request<MlPage<MlModel>>(
+    withQuery("/ml/models", query)),
+  mlModel: (id: number) => request<MlModel>(`/ml/models/${id}`),
+  mlPredictions: (query?: { page?: number; page_size?: number; champion_only?: boolean }) => request<MlPage<MlPrediction>>(
+    withQuery("/ml/predictions", query)),
 };

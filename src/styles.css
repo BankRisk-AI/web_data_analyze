@@ -17,6 +17,7 @@ section { background:var(--surface); border:1px solid var(--line); border-radius
 .muted { color:var(--muted); font-size:.9rem; }
 .bad-text { color:var(--red); } .warn-text { color:var(--orange); }
 .row { display:flex; align-items:flex-end; flex-wrap:wrap; margin:14px 0; }
+.row.compact { display:inline-flex; margin:0; gap:4px; align-items:center; }
 .gap { gap:14px; }
 label { display:flex; flex-direction:column; gap:6px; color:#405261; font-size:.8rem; font-weight:700; letter-spacing:.01em; }
 input:not([type]), input[type=text], select { min-width:190px; padding:9px 11px; border:1px solid #b9c5d1; border-radius:7px; background:#fff; color:var(--ink); font:inherit; font-size:.9rem; }

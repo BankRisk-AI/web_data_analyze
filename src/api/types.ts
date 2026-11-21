@@ -158,3 +158,12 @@ export interface AlertDetail {
   rules: Record<string, unknown>[]; profile_name: string; profile_version: string | null; profile_sha256: string;
 }
 export interface BankAlerts { bank_id: number; rows: Record<string, unknown>[] }
+
+/** ML responses are currently untyped objects in openapi.yaml; these are the stable read fields. */
+export interface MlPage<T> { rows: T[]; total: number; page: number; page_size: number; pages?: number }
+export type MlRecord = Record<string, unknown>;
+export type MlOptions = MlRecord;
+export type MlDataset = MlRecord;
+export type MlExperiment = MlRecord;
+export type MlModel = MlRecord;
+export type MlPrediction = MlRecord;

@@ -78,7 +78,7 @@ export function UploadPage() {
             <button className="primary" onClick={submit} disabled={files.length === 0 || invalid || busy}>Load files</button>
           </div>
           {phase === "uploading" && <div><progress value={progress} max={1} aria-label="Upload progress" /> {Math.round(progress * 100)}% uploaded</div>}
-          {(phase === "processing" || phase === "done") && <div className="muted" role="status">Upload complete. Processing on the server: {phase === "done" ? "complete." : "storing, loading into staging tables, checking periods ..."}</div>}
+          {phase === "processing" && <div className="muted" role="status">Upload complete. Processing on the server: storing, loading into staging tables, checking periods ...</div>}
         </>
       )}
       <ErrorBox error={error} />

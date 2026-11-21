@@ -7,6 +7,7 @@ import { ProcessingPage } from "./pages/ProcessingPage";
 import { SystemPage } from "./pages/SystemPage";
 import { BankDetailPage, BanksPage, CrossSectionPage, PublicExplorePage, RawIndicatorPage } from "./pages/PublicPages";
 import { AlertDetailPage, AlertsHeatmapPage, AlertsOverviewPage } from "./pages/AlertsPages";
+import { ExperimentDetailPage, ModelDetailPage, ModelsPage } from "./pages/ModelsPages";
 
 export default function App() {
   const [auth, setAuth] = useState<boolean | null>(null);
@@ -15,7 +16,7 @@ export default function App() {
     <BrowserRouter>
       <header className="topbar">
         <strong>EBA Data Explorer · Loading</strong>
-        <nav aria-label="Main"><NavLink to="/" end>Load files</NavLink><NavLink to="/imports">Imports</NavLink><NavLink to="/processing">Processing</NavLink><NavLink to="/public">Public data</NavLink><NavLink to="/banks">Banks</NavLink><NavLink to="/alerts">Alerts</NavLink><NavLink to="/alerts/heatmap">Alert heatmap</NavLink><NavLink to="/cross-section">Cross-section</NavLink><NavLink to="/system">Hist Data</NavLink></nav>
+        <nav aria-label="Main"><NavLink to="/" end>Load files</NavLink><NavLink to="/imports">Imports</NavLink><NavLink to="/processing">Processing</NavLink><NavLink to="/public">Public data</NavLink><NavLink to="/banks">Banks</NavLink><NavLink to="/alerts">Alerts</NavLink><NavLink to="/models">Models</NavLink><NavLink to="/alerts/heatmap">Alert heatmap</NavLink><NavLink to="/cross-section">Cross-section</NavLink><NavLink to="/system">Hist Data</NavLink></nav>
         {auth === false && <span className="muted" title="The loading module has no login yet">development mode: no authentication</span>}
       </header>
       <main>
@@ -31,6 +32,9 @@ export default function App() {
           <Route path="/alerts" element={<AlertsOverviewPage />} />
           <Route path="/alerts/heatmap" element={<AlertsHeatmapPage />} />
           <Route path="/alerts/:id" element={<AlertDetailPage />} />
+          <Route path="/models" element={<ModelsPage />} />
+          <Route path="/models/:id" element={<ModelDetailPage />} />
+          <Route path="/experiments/:id" element={<ExperimentDetailPage />} />
           <Route path="/cross-section" element={<CrossSectionPage />} />
           <Route path="/indicators/:indicatorId/series" element={<RawIndicatorPage />} />
         </Routes>
