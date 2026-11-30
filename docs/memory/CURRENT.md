@@ -1,0 +1,60 @@
+# Current Project State
+
+## Current work
+FE-ANALYSIS-1 done (2026-11-30): analysis only, no app code changed.
+Full report: docs/memory/sessions/2026-11-30-fe-analysis-1.md
+
+## Verified
+- typecheck OK; vitest 21/21 pass (4 files); vite build OK
+  (bundle 659 kB, > 500 kB warning, no code splitting).
+- No lint script. validate_memory.py fails: missing
+  `.github/prompts/prompt.txt` (pre-existing, unrelated).
+
+## Confirmed issues
+1. No ML admin actions in UI: start experiment, cancel, archive,
+   create dataset (api methods exist, no page calls them).
+   AdminPages.tsx:25-30 only promote/delete.
+2. No BNM page; api has no /api/bnm/* methods.
+3. No bank rule-status + ML panel (score, alert mode, SHAP) on bank
+   page; no prediction/explanation endpoints wired.
+4. Admin-only controls not hidden for role user: UploadPage,
+   ImportsPages (load/drop), ProcessingPage (validate) call no
+   AdminOnly/useAuth; AdminOnly unused. Server enforces 403.
+5. client.ts: 403 csrf-failed not retried; token-revoked/-invalid
+   handled only via generic 401 -> authLost.
+6. Refresh path: when csrfToken is set, locked refresh calls /me
+   instead of refresh, so an expired access token never refreshes
+   via that branch (client.ts:70-79); proactive timer in
+   AuthProvider uses 0.8*expires but api.refresh result with
+   access_expires_in 0 stops rescheduling.
+7. Login mapping: any problem -> "Wrong username or password"
+   (AuthPages.tsx:15), also for 5xx/network.
+8. Layout: Header in App.tsx duplicates brand (sidebar + topbar),
+   logo is text "EBA", no image asset (only public/favicon.svg).
+   Mobile responsiveness not implemented (collapse is manual).
+9. Formatting: 778 lines > 80 cols; dense one-line JSX hurts review.
+   Duplicate api methods publicPreview/publicAnalysisPreview,
+   periods/publicAnalysisPeriods. Tailwind installed but unused.
+10. Weak password policy (12-128 chars) not shown on user form;
+   admin pages use window.prompt/confirm.
+11. Tests cover alerts, models, public, loading only; none for auth,
+   client refresh/CSRF, route guards, admin pages.
+
+## Security (checked)
+No localStorage/sessionStorage/IndexedDB use; no dangerouslySetInnerHTML;
+no import.meta.env use; all fetches go through client.ts (2 raw fetch
+calls to /api/auth inside it, plus XHR upload with CSRF header).
+
+## Unknowns
+- Whether generated.ts is used anywhere (not imported by src).
+- Backend openapi.yaml differs textually from the repo copy (repo copy
+  newer, +1859 lines uncommitted); path sets equal.
+
+## Next step
+FE-LAYOUT-1: extract AppShell (navbar + role-aware sidebar) from
+App.tsx; then FE-ML-1 (ML admin actions), FE-BNM-1 (Moldova page),
+FE-AUTHTEST-1 (auth/client tests). Keep files <= 300 lines.
+
+## Important constraints
+- 80 chars/line, <= 300 lines per file, preserve contracts,
+  no state-changing git commands.

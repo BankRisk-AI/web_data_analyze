@@ -18,8 +18,27 @@ export interface ImportSummary {
   job_status?: string | null; progress?: number; progress_message?: string | null;
 }
 export interface AppConfig { max_upload_mb: number; accepted_extensions: string[]; authentication: boolean }
+export type UserRole = "user" | "admin" | string;
+export interface UserOut { user_id: number; username: string; role: UserRole }
+export interface Me extends UserOut { csrf_token?: string | null }
+export interface SessionOut { user: UserOut; csrf_token: string; access_expires_in: number }
+export interface LoginRequest { username: string; password: string }
+export interface Problem {
+  code?: string; message?: string; details?: string | null; request_id?: string;
+  type?: string; title: string; status: number; detail?: string | null;
+}
+export interface ManagedUser extends UserOut {
+  is_active: boolean; locked: boolean; last_login_at?: string | null; created_at?: string | null;
+}
+export interface NewUser { username: string; password: string; role?: UserRole }
+export interface UserChange { role?: UserRole | null; is_active?: boolean | null }
+export interface PasswordReset { new_password: string }
+export interface AuditRow {
+  audit_id: number; user_id?: number | null; request_id?: string | null; action: string;
+  entity?: string | null; entity_id?: string | null; detail?: Record<string, unknown> | null;
+  outcome: string; at: string;
+}
 export interface LoadQueued { job_id: number; status: string; created: boolean }
-export interface Problem { type?: string; title: string; status: number; detail?: string | null }
 
 export interface QueueState { pending: number; processing: number; failed_last_24h: number; oldest_pending_seconds?: number | null }
 export interface Health { status: string; version: string; database: boolean; modules: string[]; queue?: QueueState | null; worker_hint?: string | null }

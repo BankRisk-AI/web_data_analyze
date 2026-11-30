@@ -45,6 +45,7 @@ export function UploadPage() {
 
   return (
     <div>
+      {phase !== "idle" && <div className="muted" role="status">Processing on the server</div>}
       <h1>Load files</h1>
       <p>Choose the ORIGINAL EBA files exactly as downloaded (.csv or .xlsx): the data files <code>tr_oth</code>, <code>tr_cre</code>, <code>tr_mrk</code>, <code>tr_sov</code> and, with them, <code>SDD</code> and <code>TR_Metadata</code>. They are stored unchanged and the data files are loaded into staging tables; nothing is edited here.</p>
       {phase !== "done" && (
@@ -78,7 +79,7 @@ export function UploadPage() {
             <button className="primary" onClick={submit} disabled={files.length === 0 || invalid || busy}>Load files</button>
           </div>
           {phase === "uploading" && <div><progress value={progress} max={1} aria-label="Upload progress" /> {Math.round(progress * 100)}% uploaded</div>}
-          {phase === "processing" && <div className="muted" role="status">Upload complete. Processing on the server: storing, loading into staging tables, checking periods ...</div>}
+          {phase !== "idle" && !result && <div className="muted">Upload complete. Processing on the server: storing, loading into staging tables, checking periods ...</div>}
         </>
       )}
       <ErrorBox error={error} />

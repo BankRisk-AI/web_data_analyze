@@ -31,6 +31,19 @@ src/test/        helpers.ts, loading.test.tsx
 e2e/             run_e2e.py, screenshots/
 ```
 
+## Authentication
+
+The browser uses the backend's HttpOnly cookie session. The Vite development server
+proxies `/api` to `http://localhost:8000` (override with `API_TARGET`), so cookies
+remain same-origin. Sign in at `/login`; the `user` and `admin` roles control
+navigation and admin controls, while the backend remains authoritative.
+
+CSRF tokens are kept in memory and sent only on state-changing requests. Refresh
+is coordinated across tabs with `navigator.locks` and `BroadcastChannel`. Regenerate
+the contract types with `npm run gen:api`; the source contract is `openapi.yaml`.
+Administrators can manage users, inspect the audit log, manage imports, and perform
+the protected ML operations.
+
 ## Limite
 - Încărcarea este sincronă: după ce fișierele ajung pe server, interfața așteaptă finalul procesării (circa 6 secunde pentru cele 5 fișiere din 2020, cam 75 MB) și afișează doar un mesaj, fără progres pentru partea de pe server.
 - Nu are autentificare; adaptorul trebuie rulat doar pe un calculator de încredere.
