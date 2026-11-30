@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { api, configureAuth, setCsrfToken } from "../api/client";
 import type { Me, SessionOut, UserOut } from "../api/types";
@@ -10,36 +10,56 @@ interface AuthContextValue {
   isAdmin: boolean;
   authEnabled: boolean;
   loading: boolean;
+  sessionEnded: boolean;
   login: (username: string, password: string) => Promise<SessionOut>;
   logout: () => Promise<void>;
 }
 const AuthContext = createContext<AuthContextValue | null>(null);
+
+/**
+ * "development mode: no authentication" is honoured ONLY in a Vite dev
+ * build (import.meta.env.DEV is false in `vite build`), and only when the
+ * server itself reports authentication=false. Production always requires
+ * a session. This flag only changes what the UI shows; the server still
+ * enforces access.
+ */
+export const devBypassAllowed = () => import.meta.env.DEV === true;
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<UserOut | null>(null);
   const [loading, setLoading] = useState(true);
   const [authEnabled, setAuthEnabled] = useState(true);
   const [expires, setExpires] = useState<number | null>(null);
-  const clear = useCallback(() => { setUser(null); setExpires(null); setCsrfToken(null); }, []);
+  const [sessionEnded, setSessionEnded] = useState(false);
+  const hadUser = useRef(false);
+  useEffect(() => { hadUser.current = user !== null; }, [user]);
+  const clear = useCallback((ended = false) => {
+    if (ended && hadUser.current) setSessionEnded(true);
+    setUser(null); setExpires(null); setCsrfToken(null);
+  }, []);
   useEffect(() => {
-    configureAuth(clear);
-    api.config().then((config) => {
-      setAuthEnabled(config.authentication);
-      if (!config.authentication) { setLoading(false); return; }
-      return api.me().then((me) => { setUser(me); setLoading(false); }).catch(() => { clear(); setLoading(false); });
-    }).catch(() => { clear(); setLoading(false); });
+    configureAuth((ended) => clear(ended));
+    api.me().then((me) => { setUser(me); setLoading(false); })
+      .catch(async () => {
+        if (devBypassAllowed()) {
+          try { setAuthEnabled((await api.config()).authentication !== false); }
+          catch { /* keep authentication required */ }
+        }
+        clear(); setLoading(false);
+      });
   }, [clear]);
   useEffect(() => {
     if (!expires || !user) return;
-    const timer = window.setTimeout(() => { api.refresh().then((session) => { if (session) { setUser(session.user); setExpires(session.access_expires_in); } }).catch(clear); }, expires * 1000 * 0.8);
+    const timer = window.setTimeout(() => { api.refresh().then((session) => { if (session) { setUser(session.user); setExpires(session.access_expires_in); } else clear(true); }).catch(() => clear(true)); }, expires * 1000 * 0.8);
     return () => window.clearTimeout(timer);
   }, [expires, user, clear]);
   const login = useCallback(async (username: string, password: string) => {
     const session = await api.login({ username, password });
+    setSessionEnded(false);
     setUser(session.user); setExpires(session.access_expires_in); return session;
   }, []);
   const logout = useCallback(async () => { await api.logout(); clear(); }, [clear]);
-  const value = useMemo(() => ({ user, role: user?.role ?? null, isAdmin: user?.role === "admin", authEnabled, loading, login, logout }), [user, authEnabled, loading, login, logout]);
+  const value = useMemo(() => ({ user, role: user?.role ?? null, isAdmin: user?.role === "admin", authEnabled, loading, sessionEnded, login, logout }), [user, authEnabled, loading, sessionEnded, login, logout]);
   if (loading) return <Spinner label="Checking your session ..." />;
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

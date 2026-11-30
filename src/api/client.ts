@@ -8,6 +8,10 @@ import type {
   Me, NewUser, PasswordReset, SessionOut, UserChange,
 } from "./types";
 
+import { broadcastLogout, configureAuth, csrfValue, refreshSession, sessionLost, setCsrfToken } from "./session";
+import { networkProblem, problemCode } from "./errors";
+export { configureAuth, setCsrfToken };
+
 /** Raised for every non-2xx answer; carries the RFC 9457 problem details sent by the server. */
 export class ApiError extends Error {
   constructor(public problem: Problem) { super(problem.title); this.name = "ApiError"; }
@@ -38,65 +42,38 @@ function withQuery(path: string, query?: Record<string, QueryValue>): string {
   return suffix ? `${path}?${suffix}` : path;
 }
 
-let csrfToken: string | null = null;
-let authLost: (() => void) | null = null;
-let refreshInFlight: Promise<SessionOut | null> | null = null;
-const authChannel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("eba-auth") : null;
-
-export function configureAuth(onLost: () => void) {
-  authLost = onLost;
-  authChannel?.addEventListener("message", (event) => {
-    if (event.data?.type === "csrf" && typeof event.data.token === "string") csrfToken = event.data.token;
-    if (event.data?.type === "logout") { csrfToken = null; authLost?.(); }
-  });
-}
-export function setCsrfToken(token: string | null) { csrfToken = token; }
+type Retry = { refreshed?: boolean; csrf?: boolean };
+const NO_REFRESH = ["/auth/login", "/auth/refresh", "/auth/logout"];
+const DEAD_SESSION = ["token-revoked", "token-invalid", "unauthorized",
+  "token-expired"];
 
 function isStateChanging(method: string) { return !["GET", "HEAD", "OPTIONS"].includes(method.toUpperCase()); }
 function jsonInit(method: string, body?: unknown): RequestInit {
   return { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
 }
-async function refreshSession(): Promise<SessionOut | null> {
-  if (refreshInFlight) return refreshInFlight;
-  refreshInFlight = (async () => {
-    const perform = async () => {
-      const res = await fetch("/api/auth/refresh", { method: "POST", credentials: "include" });
-      if (!res.ok) return null;
-      const session = await res.json() as SessionOut;
-      csrfToken = session.csrf_token;
-      authChannel?.postMessage({ type: "csrf", token: csrfToken, at: Date.now() });
-      return session;
-    };
-    const locks = (navigator as Navigator & { locks?: { request: <T>(name: string, callback: () => Promise<T>) => Promise<T> } }).locks;
-    if (locks?.request) {
-      return locks.request("eba-refresh", async () => {
-        if (csrfToken) {
-          const me = await fetch("/api/auth/me", { credentials: "include" });
-          if (me.ok) {
-            const current = await me.json() as Me;
-            if (current.csrf_token) csrfToken = current.csrf_token;
-            return { user: current, csrf_token: csrfToken ?? "", access_expires_in: 0 };
-          }
-        }
-        return perform();
-      });
-    }
-    return perform();
-  })().finally(() => { refreshInFlight = null; });
-  return refreshInFlight;
-}
 
-async function request<T>(path: string, init: RequestInit = {}, retried = false): Promise<T> {
+async function request<T>(path: string, init: RequestInit = {}, tried: Retry = {}): Promise<T> {
   const method = init.method ?? "GET";
   const headers = new Headers(init.headers);
-  if (isStateChanging(method) && csrfToken) headers.set("X-CSRF-Token", csrfToken);
-  const res = await fetch(`/api${path}`, { ...init, headers, credentials: "include" });
+  const token = csrfValue();
+  if (isStateChanging(method) && token) headers.set("X-CSRF-Token", token);
+  let res: Response;
+  try { res = await fetch(`/api${path}`, { ...init, headers, credentials: "include" }); }
+  catch { throw new ApiError(networkProblem); }
   if (!res.ok) {
     const problem = await problemFrom(res);
-    if (res.status === 401 && problem.code === "token-expired" && !retried && !path.startsWith("/auth/")) {
-      if (await refreshSession()) return request<T>(path, init, true);
+    const code = problemCode(problem);
+    if (res.status === 401 && code === "token-expired" && !tried.refreshed && !NO_REFRESH.includes(path)) {
+      if (await refreshSession()) return request<T>(path, init, { ...tried, refreshed: true });
     }
-    if (res.status === 401) { csrfToken = null; authLost?.(); }
+    if (res.status === 403 && code === "csrf-failed" && !tried.csrf && path !== "/auth/me") {
+      const me = await request<Me>("/auth/me", {}, { csrf: true });
+      if (me.csrf_token) setCsrfToken(me.csrf_token);
+      return request<T>(path, init, { ...tried, csrf: true });
+    }
+    if (res.status === 401 && path !== "/auth/login") {
+      sessionLost(DEAD_SESSION.includes(code ?? ""));
+    }
     throw new ApiError(problem);
   }
   if (res.status === 204) return undefined as T;
@@ -112,7 +89,8 @@ export function uploadFiles(files: File[], edition: string, onProgress: (loaded:
     const xhr = new XMLHttpRequest();
     xhr.open("POST", "/api/imports");
     xhr.withCredentials = true;
-    if (csrfToken) xhr.setRequestHeader("X-CSRF-Token", csrfToken);
+    const token = csrfValue();
+    if (token) xhr.setRequestHeader("X-CSRF-Token", token);
     xhr.upload.onprogress = (e) => { if (e.lengthComputable) onProgress(e.loaded, e.total); };
     xhr.onerror = () => reject(new ApiError({ title: "Cannot reach the loading module", status: 0, detail: "Is `python -m eba_ingest serve` running?" }));
     xhr.onload = () => {
@@ -129,9 +107,9 @@ export function uploadFiles(files: File[], edition: string, onProgress: (loaded:
 }
 
 export const api = {
-  login: async (credentials: LoginRequest) => { const session = await request<SessionOut>("/auth/login", jsonInit("POST", credentials)); csrfToken = session.csrf_token; return session; },
-  me: async () => { const value = await request<Me>("/auth/me"); if (value.csrf_token) csrfToken = value.csrf_token; return value; },
-  logout: async () => { try { await request<Record<string, unknown>>("/auth/logout", jsonInit("POST")); } finally { csrfToken = null; authChannel?.postMessage({ type: "logout", at: Date.now() }); authLost?.(); } },
+  login: async (credentials: LoginRequest) => { const session = await request<SessionOut>("/auth/login", jsonInit("POST", credentials)); setCsrfToken(session.csrf_token); return session; },
+  me: async () => { const value = await request<Me>("/auth/me"); if (value.csrf_token) setCsrfToken(value.csrf_token); return value; },
+  logout: async () => { try { await request<Record<string, unknown>>("/auth/logout", jsonInit("POST")); } finally { broadcastLogout(); sessionLost(false); } },
   refresh: refreshSession,
   adminUsers: () => request<ManagedUser[]>("/admin/users"),
   createUser: (body: NewUser) => request<ManagedUser>("/admin/users", jsonInit("POST", body)),

@@ -19,10 +19,10 @@ export function AppRoutes() {
       <Route path="/403" element={<main className="login-main"><ForbiddenPage /></main>} />
       <Route element={<RequireAuth><AppShell /></RequireAuth>}>
         <Route path="/" element={<Navigate to="/banks" replace />} />
-        <Route path="/upload" element={<UploadPage />} />
-        <Route path="/imports" element={<ImportsPage />} />
-        <Route path="/imports/:id" element={<ImportPage />} />
-        <Route path="/processing" element={<ProcessingPage />} />
+        <Route path="/upload" element={<RequireAdmin><UploadPage /></RequireAdmin>} />
+        <Route path="/imports" element={<RequireAdmin><ImportsPage /></RequireAdmin>} />
+        <Route path="/imports/:id" element={<RequireAdmin><ImportPage /></RequireAdmin>} />
+        <Route path="/processing" element={<RequireAdmin><ProcessingPage /></RequireAdmin>} />
         <Route path="/system" element={<SystemPage />} />
         <Route path="/public" element={<PublicExplorePage />} />
         <Route path="/banks" element={<BanksPage />} />

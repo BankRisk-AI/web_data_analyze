@@ -1,6 +1,21 @@
 # Current Project State
 
 ## Current work
+FE-AUTH-FIX done (2026-11-30). Auth state/refresh moved to
+src/api/session.ts; errors in src/api/errors.ts; login error kinds
+in src/auth/loginError.ts. Fixed: refresh now sends X-CSRF-Token
+(contract; old code sent none) and probes /me only to detect a peer
+tab refresh; cold-start /me with expired access now refreshes (it was
+excluded as an /auth/ path); csrf-failed retried once via /me;
+token-revoked/-invalid -> "session ended" on /login; network errors
+-> ApiError status 0. /upload, /imports(/:id), /processing now
+RequireAdmin. e2e opens /upload. Dev-mode "no authentication" is only
+honoured when import.meta.env.DEV and /config says false (backend
+always answers true; /config itself needs login). Tests: 61 pass.
+Open: backend gives 401 invalid-credentials also for lockout, so UI
+cannot show "locked" unless a locked code/423/429 is sent.
+Earlier: FE-LAYOUT-1 (AppShell in src/layout/, /upload, /banks).
+
 FE-LAYOUT-1 done (2026-11-30): AppShell in src/layout/ (Topbar,
 Sidebar, navItems.ts, useSidebarState, layout.css). Issue 8 below
 is resolved. "/" -> /banks; upload now at /upload. Sidebar hides
