@@ -1,3 +1,4 @@
+import { AdminOnly } from "../auth/AuthProvider";
 import { useEffect, useRef, useState, type DragEvent } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api/client";
@@ -9,7 +10,7 @@ import { ImportReport } from "../components/ImportReport";
 type Phase = "idle" | "uploading" | "processing" | "done";
 const FALLBACK: AppConfig = { max_upload_mb: 100, accepted_extensions: [".csv", ".xlsx"], authentication: false };
 
-export function UploadPage() {
+function UploadForm() {
   const [config, setConfig] = useState<AppConfig>(FALLBACK);
   const [files, setFiles] = useState<File[]>([]);
   const [edition, setEdition] = useState("");
@@ -91,4 +92,9 @@ export function UploadPage() {
       )}
     </div>
   );
+}
+
+/** Uploading is admin-only: nothing is rendered for role user. */
+export function UploadPage() {
+  return <AdminOnly><UploadForm /></AdminOnly>;
 }

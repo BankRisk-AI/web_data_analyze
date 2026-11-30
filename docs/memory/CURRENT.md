@@ -1,6 +1,17 @@
 # Current Project State
 
 ## Current work
+FE-ADMIN-1 done (2026-11-30): admin controls wrapped in AdminOnly
+(imports, upload, processing, users, ML); ConfirmDialog + useConfirm
+(src/components) replace window.prompt/confirm; ML admin page split in
+src/pages/ml/ (form from /ml/options, experiments, models, champion
+panel); password policy shown. Client now normalises ML lists: the
+backend answers `items`, the old UI read `rows` (models list was
+empty against the real API). Champion = status "champion" (no
+champion boolean). Tests: 77 pass. Unverified: ml_model card field
+names (name, default alert mode) - panel falls back to "not recorded".
+No test for the Processing page validate button (wrapped, untested).
+
 FE-AUTH-FIX done (2026-11-30). Auth state/refresh moved to
 src/api/session.ts; errors in src/api/errors.ts; login error kinds
 in src/auth/loginError.ts. Fixed: refresh now sends X-CSRF-Token

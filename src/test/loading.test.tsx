@@ -1,18 +1,25 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import App from "../App";
 import { classifyName, extensionOf, formatBytes } from "../api/classify";
 import { ImportReport } from "../components/ImportReport";
 import { ImportPage, ImportsPage } from "../pages/ImportsPages";
 import { UploadPage } from "../pages/UploadPage";
-import { fakeUpload, mockFetch, sampleReport } from "./helpers";
+import { AuthProvider } from "../auth/AuthProvider";
+import { fakeUpload, mockFetch as baseFetch, sampleReport } from "./helpers";
+
+const admin = { "GET /auth/me": () => ({
+  user_id: 1, username: "root", role: "admin", csrf_token: "t" }) };
+const mockFetch = (routes: Parameters<typeof baseFetch>[0]) =>
+  baseFetch({ ...admin, ...routes });
+const withAuth = (ui: React.ReactNode) => <AuthProvider>{ui}</AuthProvider>;
 import { Route, Routes } from "react-router-dom";
 
 const config = { max_upload_mb: 100, accepted_extensions: [".csv", ".xlsx"], authentication: false };
 const file = (name: string, size = 1000) => new File([new Uint8Array(size)], name);
-const renderUpload = () => render(<MemoryRouter><UploadPage /></MemoryRouter>);
+const renderUpload = () => render(withAuth(<MemoryRouter><UploadPage /></MemoryRouter>));
 
 describe("name hints", () => {
   it("mirrors the server rules", () => {
@@ -39,7 +46,7 @@ describe("import report", () => {
 describe("upload page", () => {
   it("lists the chosen files with how they will be treated and blocks files the server would refuse", async () => {
     mockFetch({ "GET /config": () => config }); const user = userEvent.setup({ applyAccept: false }); renderUpload();   // the browser filter can be bypassed (All files, drag and drop)
-    await user.upload(screen.getByLabelText("Files to load"), [file("tr_oth_2.csv"), file("notes.csv"), file("budget.pdf")]);
+    await user.upload(await screen.findByLabelText("Files to load"), [file("tr_oth_2.csv"), file("notes.csv"), file("budget.pdf")]);
     const t = screen.getByRole("table", { name: "Selected files" });
     expect(within(t).getByText("tr_oth")).toBeInTheDocument(); expect(within(t).getByText(/unrecognised name/)).toBeInTheDocument();
     expect(within(t).getByText(/only .csv and .xlsx files are accepted/)).toBeInTheDocument();
@@ -49,7 +56,7 @@ describe("upload page", () => {
   });
   it("uploads with progress and then shows the report", async () => {
     mockFetch({ "GET /config": () => config }); const X = fakeUpload(201, sampleReport()); const user = userEvent.setup(); renderUpload();
-    await user.upload(screen.getByLabelText("Files to load"), [file("tr_cre_2.csv", 5000)]);
+    await user.upload(await screen.findByLabelText("Files to load"), [file("tr_cre_2.csv", 5000)]);
     await user.type(screen.getByLabelText(/Edition label/), "2020"); await user.click(screen.getByRole("button", { name: "Load files" }));
     expect(await screen.findByText(/Processing on the server/)).toBeInTheDocument();
     expect(await screen.findByText("Import #5")).toBeInTheDocument();
@@ -60,14 +67,14 @@ describe("upload page", () => {
   it("shows the problem details when the server refuses the file", async () => {
     mockFetch({ "GET /config": () => config }); fakeUpload(409, { type: "duplicate-file", title: "File already loaded", status: 409, detail: "tr_cre_2.csv was already loaded in import 5 (same sha256)" });
     const user = userEvent.setup(); renderUpload();
-    await user.upload(screen.getByLabelText("Files to load"), [file("tr_cre_2.csv")]); await user.click(screen.getByRole("button", { name: "Load files" }));
+    await user.upload(await screen.findByLabelText("Files to load"), [file("tr_cre_2.csv")]); await user.click(screen.getByRole("button", { name: "Load files" }));
     const alert = await screen.findByRole("alert"); expect(alert).toHaveTextContent("File already loaded"); expect(alert).toHaveTextContent("already loaded in import 5"); expect(alert).toHaveTextContent("409");
     expect(screen.getByRole("button", { name: "Load files" })).toBeEnabled();                    // the user can fix the selection and retry
   });
   it("blocks files above the limit announced by the server", async () => {
     mockFetch({ "GET /config": () => ({ ...config, max_upload_mb: 0.001 }) }); const user = userEvent.setup(); renderUpload();
     await waitFor(() => expect(screen.getByText(/up to 0.001 MB per file/)).toBeInTheDocument());
-    await user.upload(screen.getByLabelText("Files to load"), [file("tr_cre_2.csv", 5000)]);
+    await user.upload(await screen.findByLabelText("Files to load"), [file("tr_cre_2.csv", 5000)]);
     expect(screen.getByText(/larger than 0.001 MB/)).toBeInTheDocument(); expect(screen.getByRole("button", { name: "Load files" })).toBeDisabled();
   });
 });
@@ -76,32 +83,35 @@ describe("imports list and detail", () => {
   const summary = (id: number, has: boolean) => ({ import_id: id, status: "uploaded", edition_label: "2020", created_at: "2026-11-01T21:42:54", created_by: null, files: 3, file_names: ["tr_oth_2.csv", "tr_cre_2.csv", "tr_mrk_2.csv"], error: null, has_staging: has });
   it("drops the staging tables after confirmation and refreshes the list", async () => {
     let has = true; const { calls } = mockFetch({ "GET /imports": () => [summary(5, has)], "DELETE /imports/5/staging": () => { has = false; return { dropped: 3 }; } });
-    vi.stubGlobal("confirm", vi.fn(() => true)); const user = userEvent.setup(); render(<MemoryRouter><ImportsPage /></MemoryRouter>);
+    const user = userEvent.setup(); render(withAuth(<MemoryRouter><ImportsPage /></MemoryRouter>));
     expect(await screen.findByText("present")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Drop staging of import 5" }));
+    await user.type(screen.getByRole("dialog").querySelector("input")!, "5");
+    await user.click(screen.getByRole("button", { name: "Drop staging" }));
     await waitFor(() => expect(screen.getByText("dropped")).toBeInTheDocument()); expect(calls.some((c) => c.key === "DELETE /imports/5/staging")).toBe(true);
     expect(screen.queryByRole("button", { name: /Drop staging/ })).toBeNull();
   });
   it("does not call a rejected import's missing staging 'dropped'", async () => {
-    mockFetch({ "GET /imports": () => [{ ...summary(2, false), status: "rejected" }] }); render(<MemoryRouter><ImportsPage /></MemoryRouter>);
+    mockFetch({ "GET /imports": () => [{ ...summary(2, false), status: "rejected" }] }); render(withAuth(<MemoryRouter><ImportsPage /></MemoryRouter>));
     expect(await screen.findByText("none")).toBeInTheDocument(); expect(screen.queryByText("dropped")).toBeNull();
   });
   it("does nothing when the confirmation is refused", async () => {
-    const { calls } = mockFetch({ "GET /imports": () => [summary(5, true)] }); vi.stubGlobal("confirm", vi.fn(() => false)); const user = userEvent.setup(); render(<MemoryRouter><ImportsPage /></MemoryRouter>);
-    await user.click(await screen.findByRole("button", { name: "Drop staging of import 5" })); expect(calls.some((c) => c.key.startsWith("DELETE"))).toBe(false);
+    const { calls } = mockFetch({ "GET /imports": () => [summary(5, true)] }); const user = userEvent.setup(); render(withAuth(<MemoryRouter><ImportsPage /></MemoryRouter>));
+    await user.click(await screen.findByRole("button", { name: "Drop staging of import 5" }));
+    await user.click(screen.getByRole("button", { name: "Cancel" })); expect(calls.some((c) => c.key.startsWith("DELETE"))).toBe(false);
   });
   it("shows an import and a 404 problem for an unknown one", async () => {
     mockFetch({ "GET /imports/5": () => sampleReport(), "GET /imports/9": () => ({ status: 404, body: { type: "not-found", title: "Not found", status: 404, detail: "import 9 does not exist" } }) });
-    const { unmount } = render(<MemoryRouter initialEntries={["/imports/5"]}><Routes><Route path="/imports/:id" element={<ImportPage />} /></Routes></MemoryRouter>);
+    const { unmount } = render(withAuth(<MemoryRouter initialEntries={["/imports/5"]}><Routes><Route path="/imports/:id" element={<ImportPage />} /></Routes></MemoryRouter>));
     expect(await screen.findByText("Import #5")).toBeInTheDocument(); unmount();
-    render(<MemoryRouter initialEntries={["/imports/9"]}><Routes><Route path="/imports/:id" element={<ImportPage />} /></Routes></MemoryRouter>);
+    render(withAuth(<MemoryRouter initialEntries={["/imports/9"]}><Routes><Route path="/imports/:id" element={<ImportPage />} /></Routes></MemoryRouter>));
     expect(await screen.findByRole("alert")).toHaveTextContent("import 9 does not exist");
   });
 });
 
 describe("shell", () => {
   it("says that there is no authentication yet", async () => {
-    mockFetch({ "GET /config": () => config }); render(<App />);
+    baseFetch({ "GET /config": () => config }); render(<App />);
     expect(await screen.findByText(/development mode: no authentication/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Imports" })).toBeInTheDocument();
   });

@@ -179,7 +179,7 @@ export interface AlertDetail {
 export interface BankAlerts { bank_id: number; rows: Record<string, unknown>[] }
 
 /** ML responses are currently untyped objects in openapi.yaml; these are the stable read fields. */
-export interface MlPage<T> { rows: T[]; total: number; page: number; page_size: number; pages?: number }
+export interface MlPage<T> { rows: T[]; items?: T[]; total: number; page: number; page_size: number; pages?: number }
 export type MlRecord = Record<string, unknown>;
 export type MlOptions = MlRecord;
 export type MlDataset = MlRecord;

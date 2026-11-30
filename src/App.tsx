@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider, RequireAdmin, RequireAuth } from "./auth/AuthProvider";
-import { AdminAuditPage, AdminMlPage, AdminUsersPage } from "./pages/AdminPages";
+import { AdminAuditPage, AdminUsersPage } from "./pages/AdminPages";
+import { AdminMlPage } from "./pages/ml/MlAdminPage";
 import { ForbiddenPage, LoginPage } from "./pages/AuthPages";
 import { ImportPage, ImportsPage } from "./pages/ImportsPages";
 import { UploadPage } from "./pages/UploadPage";

@@ -1,0 +1,10 @@
+.dialog-backdrop {
+  position: fixed; inset: 0; z-index: 50; display: grid;
+  place-items: center; background: rgba(23, 33, 43, .5); padding: 16px;
+}
+.dialog {
+  background: var(--surface); border-radius: 12px; padding: 20px 22px;
+  width: min(460px, 100%); box-shadow: var(--shadow);
+}
+.dialog h2 { margin-top: 0; }
+.dialog label { display: block; margin: 12px 0; }

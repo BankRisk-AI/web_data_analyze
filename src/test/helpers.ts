@@ -21,6 +21,7 @@ export function fakeUpload(status: number, body: unknown) {
     upload: { onprogress?: (e: { lengthComputable: boolean; loaded: number; total: number }) => void } = {};
     onload: () => void = () => undefined; onerror: () => void = () => undefined; status = 0; responseText = ""; private m = ""; private u = "";
     open(method: string, url: string) { this.m = method; this.u = url; }
+    setRequestHeader() { /* CSRF header: not asserted here */ }
     send(form: FormData) { FakeXHR.sent.push({ method: this.m, url: this.u, form }); setTimeout(() => { this.upload.onprogress?.({ lengthComputable: true, loaded: 50, total: 100 }); this.upload.onprogress?.({ lengthComputable: true, loaded: 100, total: 100 }); setTimeout(() => { this.status = status; this.responseText = JSON.stringify(body); this.onload(); }, 20); }, 5); }
   }
   vi.stubGlobal("XMLHttpRequest", FakeXHR); return FakeXHR;

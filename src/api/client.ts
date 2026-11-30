@@ -106,6 +106,11 @@ export function uploadFiles(files: File[], edition: string, onProgress: (loaded:
   });
 }
 
+/** The backend answers `items`; older mocks use `rows`. Expose both. */
+function mlPage<T>(p: Promise<MlPage<T>>): Promise<MlPage<T>> {
+  return p.then((v) => ({ ...v, rows: v.rows ?? v.items ?? [] }));
+}
+
 export const api = {
   login: async (credentials: LoginRequest) => { const session = await request<SessionOut>("/auth/login", jsonInit("POST", credentials)); setCsrfToken(session.csrf_token); return session; },
   me: async () => { const value = await request<Me>("/auth/me"); if (value.csrf_token) setCsrfToken(value.csrf_token); return value; },
@@ -183,21 +188,21 @@ export const api = {
   queueValidation: (importId: number) => request<ValidationQueued>(`/imports/${importId}/validation`, { method: "POST" }),
   validation: (importId: number) => request<ValidationState>(`/imports/${importId}/validation`),
   mlOptions: () => request<MlOptions>("/ml/options"),
-  mlDatasets: (query?: { page?: number; page_size?: number }) => request<MlPage<MlDataset>>(
-    withQuery("/ml/datasets", query)),
+  mlDatasets: (query?: { page?: number; page_size?: number }) => mlPage(request<MlPage<MlDataset>>(
+    withQuery("/ml/datasets", query))),
   mlDataset: (id: number) => request<MlDataset>(`/ml/datasets/${id}`),
   createMlDataset: (body: Record<string, unknown>) => request<MlDataset>("/ml/datasets", jsonInit("POST", body)),
-  mlExperiments: (query?: { page?: number; page_size?: number }) => request<MlPage<MlExperiment>>(
-    withQuery("/ml/experiments", query)),
+  mlExperiments: (query?: { page?: number; page_size?: number }) => mlPage(request<MlPage<MlExperiment>>(
+    withQuery("/ml/experiments", query))),
   mlExperiment: (id: number) => request<MlExperiment>(`/ml/experiments/${id}`),
   createMlExperiment: (body: Record<string, unknown>) => request<MlExperiment>("/ml/experiments", jsonInit("POST", body)),
   cancelMlExperiment: (id: number) => request<MlExperiment>(`/ml/experiments/${id}/cancel`, jsonInit("POST")),
-  mlModels: (query?: { page?: number; page_size?: number; status?: string }) => request<MlPage<MlModel>>(
-    withQuery("/ml/models", query)),
+  mlModels: (query?: { page?: number; page_size?: number; status?: string }) => mlPage(request<MlPage<MlModel>>(
+    withQuery("/ml/models", query))),
   mlModel: (id: number) => request<MlModel>(`/ml/models/${id}`),
   promoteMlModel: (id: number) => request<MlModel>(`/ml/models/${id}/champion`, jsonInit("POST")),
   archiveMlModel: (id: number) => request<MlModel>(withQuery(`/ml/models/${id}/archive`, { confirm: id }), jsonInit("POST")),
   deleteMlModel: (id: number, modelName: string) => request<Record<string, unknown>>(`/ml/models/${id}`, { ...jsonInit("DELETE", { model_name: modelName }) }),
-  mlPredictions: (query?: { page?: number; page_size?: number; champion_only?: boolean }) => request<MlPage<MlPrediction>>(
-    withQuery("/ml/predictions", query)),
+  mlPredictions: (query?: { page?: number; page_size?: number; champion_only?: boolean }) => mlPage(request<MlPage<MlPrediction>>(
+    withQuery("/ml/predictions", query))),
 };
