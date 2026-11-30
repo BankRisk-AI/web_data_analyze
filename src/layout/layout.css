@@ -1,0 +1,95 @@
+.shell {
+  --topbar-h: 56px; --side-w: 248px; --side-w-collapsed: 64px;
+  --shell-border: var(--line); --shell-bg: var(--surface);
+}
+.shell-topbar {
+  position: fixed; inset: 0 0 auto 0; height: var(--topbar-h); z-index: 30;
+  display: flex; align-items: center; gap: 12px; padding: 0 20px;
+  background: var(--shell-bg); border-bottom: 1px solid var(--shell-border);
+}
+.shell-brand {
+  display: flex; align-items: center; gap: 10px; color: var(--ink);
+  text-decoration: none;
+}
+.shell-brand img { display: block; }
+.shell-brand strong { font-size: .95rem; letter-spacing: -.01em; }
+.shell-account {
+  margin-left: auto; display: flex; align-items: center; gap: 12px;
+}
+.shell-user { display: flex; align-items: center; gap: 8px; font-size: .85rem; }
+.shell-username { font-weight: 700; }
+.shell-role {
+  padding: 2px 8px; border-radius: 999px; font-size: .7rem;
+  font-weight: 700; text-transform: uppercase; letter-spacing: .04em;
+  background: #e8eef5; color: var(--blue-dark);
+}
+.shell-role.role-admin { background: #fbeedd; color: var(--orange); }
+.shell-logout, .shell-menu-button, .shell-collapse {
+  display: inline-flex; align-items: center; gap: 6px; border: 0;
+  background: transparent; color: var(--muted); box-shadow: none;
+  padding: 6px 10px; border-radius: 8px; cursor: pointer; font-weight: 600;
+}
+.shell-logout:hover, .shell-menu-button:hover, .shell-collapse:hover {
+  background: var(--canvas); color: var(--ink);
+}
+.shell-menu-button { display: none; padding: 6px; }
+.shell-sidebar {
+  position: fixed; top: var(--topbar-h); bottom: 0; left: 0; z-index: 20;
+  width: var(--side-w); display: flex; flex-direction: column;
+  background: var(--shell-bg); border-right: 1px solid var(--shell-border);
+  padding: 12px 10px; overflow: hidden;
+}
+.shell-sidebar nav { flex: 1; min-height: 0; overflow-y: auto; }
+.shell-sidebar ul { list-style: none; margin: 0; padding: 0; }
+.shell-group {
+  margin: 14px 10px 4px; font-size: .68rem; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--muted);
+}
+.shell-link {
+  display: flex; align-items: center; gap: 10px; padding: 8px 10px;
+  border-radius: 8px; color: var(--muted); font-weight: 600;
+  font-size: .9rem; text-decoration: none;
+}
+.shell-link svg { flex-shrink: 0; }
+.shell-link:hover { background: var(--canvas); color: var(--ink); }
+.shell-link.active { background: #e8f0f9; color: var(--blue-dark); }
+.shell-collapse { width: 100%; margin-top: 8px; }
+.shell-main {
+  max-width: none; margin: 0 0 0 var(--side-w);
+  padding: calc(var(--topbar-h) + 28px) 28px 64px;
+}
+.shell-backdrop {
+  position: fixed; inset: 0; z-index: 15; background: rgba(23,33,43,.45);
+}
+.shell-collapsed .shell-sidebar { width: var(--side-w-collapsed); }
+.shell-collapsed .shell-main { margin-left: var(--side-w-collapsed); }
+.shell-collapsed .shell-label { display: none; }
+.shell-collapsed .shell-group {
+  visibility: hidden; height: 6px; margin: 6px 0;
+}
+.shell-collapsed .shell-link, .shell-collapsed .shell-collapse {
+  justify-content: center;
+}
+.shell a:focus-visible, .shell button:focus-visible {
+  outline: 2px solid var(--blue); outline-offset: 2px;
+}
+.login-main { max-width: none; margin: 0; padding: 0; }
+@media (max-width: 900px) {
+  .shell-menu-button { display: inline-flex; }
+  .shell-username, .shell-logout span, .shell-brand strong { display: none; }
+  .shell-sidebar, .shell-collapsed .shell-sidebar {
+    width: var(--side-w); transform: translateX(-100%); visibility: hidden;
+    transition: transform .2s ease, visibility .2s; box-shadow: var(--shadow);
+  }
+  .shell-sidebar.is-open { transform: none; visibility: visible; }
+  .shell-collapsed .shell-label { display: inline; }
+  .shell-collapsed .shell-group {
+    visibility: visible; height: auto; margin: 14px 10px 4px;
+  }
+  .shell-collapsed .shell-link { justify-content: flex-start; }
+  .shell-collapse { display: none; }
+  .shell-main, .shell-collapsed .shell-main {
+    margin-left: 0; padding: calc(var(--topbar-h) + 20px) 14px 48px;
+  }
+}
+.shell-devnote { font-size: .75rem; margin: 8px 10px 0; }

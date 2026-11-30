@@ -1,8 +1,17 @@
 # Current Project State
 
 ## Current work
-FE-ANALYSIS-1 done (2026-11-30): analysis only, no app code changed.
-Full report: docs/memory/sessions/2026-11-30-fe-analysis-1.md
+FE-LAYOUT-1 done (2026-11-30): AppShell in src/layout/ (Topbar,
+Sidebar, navItems.ts, useSidebarState, layout.css). Issue 8 below
+is resolved. "/" -> /banks; upload now at /upload. Sidebar hides
+Data and Administration groups for role user. Routes not in the
+menu (no list page): /experiments/:id, /indicators/:id/series.
+Tests: 27 pass (src/test/shell.test.tsx added). New dep:
+lucide-react 1.84.0 (exact). Logo: src/assets/logo.svg (placeholder).
+Notes: admin-only Data pages are hidden from the menu only; routes
+are not wrapped in RequireAdmin. e2e/run_e2e.py may still use "/"
+for upload (not updated). Older analysis:
+docs/memory/sessions/2026-11-30-fe-analysis-1.md
 
 ## Verified
 - typecheck OK; vitest 21/21 pass (4 files); vite build OK

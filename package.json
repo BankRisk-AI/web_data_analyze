@@ -13,6 +13,7 @@
     "gen:api": "npx --yes openapi-typescript openapi.yaml -o src/api/generated.ts"
   },
   "dependencies": {
+    "lucide-react": "1.84.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^6.26.2",

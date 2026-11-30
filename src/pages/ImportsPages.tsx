@@ -34,7 +34,7 @@ export function ImportsPage() {
   return (
     <div>
       <h1>Imports</h1>
-      <div className="row gap"><button onClick={refresh}>Refresh</button><Link to="/">Load files</Link></div>
+      <div className="row gap"><button onClick={refresh}>Refresh</button><Link to="/upload">Load files</Link></div>
       <ErrorBox error={error} />
       {!list && !error && <Spinner />}
       {list && (
