@@ -103,7 +103,8 @@ termină TLS înaintea containerului și trimite `X-Forwarded-Proto: https`.
 
 ### CI
 
-`.github/workflows/frontend.yaml` rulează la `push` și `pull_request`:
+`.github/workflows/ci_cd.yaml` rulează la `push` și `pull_request`:
 `npm ci` (cache npm), verificare de tipuri, `vitest run`, build,
-`npm audit --audit-level=high` (eșecurile de rețea sunt doar
-avertismente) și `docker build` fără publicare.
+`npm audit --omit=dev --audit-level=moderate` (dependențe de rulare) și
+`npm audit --audit-level=high` (toate) — ambele blochează — apoi
+`docker build` fără publicare.

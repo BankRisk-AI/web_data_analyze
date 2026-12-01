@@ -61,6 +61,39 @@ describe("route guards", () => {
   });
 });
 
+describe("login return path", () => {
+  const signIn = async (ret: string) => {
+    const s = fakeServer({
+      "GET /auth/me": () => s.state.valid
+        ? json({ ...USER, csrf_token: "t" }) : problem(401, "unauthorized"),
+      "GET /config": () => problem(401, "unauthorized"),
+      "POST /auth/login": () => { s.state.valid = true; return json({
+        user: USER, csrf_token: "t", access_expires_in: 900 }); },
+      "GET /public/banks": () => json({ rows: [], total: 0, page: 1,
+        page_size: 25 }),
+      "GET /ml/models": () => json({ items: [], page: 1, page_size: 25 }),
+    });
+    mount(`/login?return=${ret}`);
+    await userEvent.type(await screen.findByLabelText(/username/i), "ana");
+    await userEvent.type(screen.getByLabelText(/password/i), "secret");
+    await userEvent.click(screen.getByRole("button", { name: /sign in/i }));
+  };
+  it.each(["%2F%2Fevil.com", "%5Cevil.com", "https%3A%2F%2Fevil.com",
+    "%2F%5Cevil.com"])("%s ends on the home page, in the app",
+  async (ret) => {
+    await signIn(ret);
+    await screen.findByRole("navigation", { name: "Main navigation" },
+      { timeout: 4000 });
+    await vi.waitFor(() => expect(where()).toBe("/banks"),
+      { timeout: 4000 });
+  });
+  it("follows a normal in-app return path", async () => {
+    await signIn("%2Fmodels");
+    await screen.findByRole("navigation", { name: "Main navigation" });
+    expect(where()).toBe("/models");
+  });
+});
+
 describe("session ended", () => {
   it("token-revoked mid-session shows the message on /login", async () => {
     fakeServer({ "GET /auth/me": me("admin"),
