@@ -1,6 +1,11 @@
 # Current Project State
 
 ## Current work
+FE-DOCKER-CI done (2026-12-01): Dockerfile (node 20.19.5 -> nginx
+1.27.5, non-root, :8080), nginx/ config, .dockerignore, CI workflow
+.github/workflows/frontend.yaml, README Docker section. Image 49.7 MB.
+Not run: CI on GitHub; the app under the CSP in a browser.
+
 FE-FIX-1 done (2026-12-01): src/lib/format.ts (all numbers),
 useAsync/useLoad (race-safe loading, every page effect), models pages
 on documented fields, BNM source_url/counted/levels/periods, refresh
