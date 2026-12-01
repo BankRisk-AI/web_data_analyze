@@ -14,11 +14,21 @@ export function useJob(jobId: number | null) {
       if (stopped) return;
       setJob(value); setError(null);
       if (!["completed", "failed", "cancelled"].includes(value.status)) {
-        timer = window.setTimeout(poll, delay); delay = Math.min(delay * 2, 10000);
+        timer = window.setTimeout(poll, delay);
+        delay = Math.min(delay * 2, 10000);
       }
-    }).catch((value) => { if (!stopped) setError(value); });
+    }).catch((value) => {
+      if (stopped) return;
+      setError(value);
+      // a transient failure must not freeze the progress: keep trying
+      timer = window.setTimeout(poll, delay);
+        delay = Math.min(delay * 2, 10000);
+    });
     void poll();
-    return () => { stopped = true; if (timer !== undefined) window.clearTimeout(timer); };
+    return () => {
+      stopped = true;
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
   }, [jobId]);
   return { job, error };
 }

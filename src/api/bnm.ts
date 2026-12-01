@@ -4,7 +4,8 @@ export interface BnmRun {
   source_sha256: string;
 }
 export interface BnmLicence {
-  year: number; date?: string | null; note: string; source: string;
+  year: number; date?: string | null; note: string;
+  source_url: string;
 }
 export interface BnmLevel {
   rule_id: string; indicator: string; kind: "minimum" | "buffer_band";
@@ -65,9 +66,9 @@ export interface BnmProfileQuarter extends BnmProfile {
 }
 export interface BnmCheck {
   group: string; indicator: string; value: number | null;
-  limit: number | null; limit_kind: string;
+  limit: number | null; limit_kind: string; counted: boolean;
   threshold_text: string | null; breach: boolean | null;
-  note: string | null; limit_source: string;
+  note: string | null; limit_source: string; source_row?: number;
 }
 export interface BnmQuarter {
   run: BnmRun; notes: string[];

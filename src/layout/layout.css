@@ -23,7 +23,7 @@
   font-weight: 700; text-transform: uppercase; letter-spacing: .04em;
   background: #e8eef5; color: var(--blue-dark);
 }
-.shell-role.role-admin { background: #fbeedd; color: var(--orange); }
+.shell-role.role-admin { background: #fbeedd; color: var(--orange-text); }
 .shell-logout, .shell-menu-button, .shell-collapse {
   display: inline-flex; align-items: center; gap: 6px; border: 0;
   background: transparent; color: var(--muted); box-shadow: none;

@@ -60,19 +60,22 @@ describe("BankMlPanel", () => {
     expect(screen.getByText(/Rank 7 of 80/)).toBeInTheDocument();
     expect(screen.getByText(/Top 10% per period \(default\)/))
       .toBeInTheDocument();
-    expect(screen.getByText(/Validation threshold 0.173/))
+    expect(screen.getByText(/Validation threshold \(score ≥ 0.173\)/))
       .toBeInTheDocument();
     expect(screen.getByText(/test recall 0.19/)).toBeInTheDocument();
     const table = screen.getByRole("table", { name: "Model comparison" });
     const rows = within(table).getAllByRole("row");
     expect(rows).toHaveLength(4);
-    expect(within(rows[1]).getByText("10 of 50")).toBeInTheDocument();
+    expect(within(rows[1]).getByText(/≈ 10 of 50/)).toBeInTheDocument();
     const list = within(screen.getByLabelText("Contributions"));
     expect(list.getByText("NPL ratio: +0.400")).toBeInTheDocument();
     expect(list.getByText("CET1 ratio: -0.200")).toBeInTheDocument();
     expect(screen.getByText(/Missing-value effect: Sov \+0.050/))
       .toBeInTheDocument();
     await userEvent.click(screen.getByText("About this model"));
+    expect(screen.getByText(/Recall in top 10%: 20.0 %/))
+      .toBeInTheDocument();
+    expect(screen.getByText(/Base rate 2.0 %/)).toBeInTheDocument();
     expect(screen.getByText(/complementary/)).toBeInTheDocument();
     const text = (container.textContent ?? "").replace(
       /not a calibrated probability/g, "");

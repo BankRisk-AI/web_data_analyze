@@ -3,7 +3,8 @@ import {
   Tooltip, XAxis, YAxis,
 } from "recharts";
 import type { MlHistoryPeriod } from "../../api/mlScores";
-import { DEFAULT_MODE, monthOf } from "./helpers";
+import { index01, monthOf } from "../../lib/format";
+import { DEFAULT_MODE } from "./helpers";
 
 interface DotProps { cx?: number; cy?: number; payload?: Row }
 interface Row {
@@ -36,7 +37,7 @@ export function ScoreHistory({ periods, selected }: {
         <LineChart data={data}>
           <CartesianGrid strokeDasharray="3 3" />
           <XAxis dataKey="period" />
-          <YAxis />
+          <YAxis tickFormatter={(v: number) => index01(v, 2)} />
           <Tooltip />
           {sel && <ReferenceDot x={sel.period} y={sel.score} r={9}
             fill="none" stroke="#1b2a3a" strokeWidth={2} />}
@@ -44,6 +45,21 @@ export function ScoreHistory({ periods, selected }: {
             dot={<AlertDot />} />
         </LineChart>
       </ResponsiveContainer>
+      <details>
+        <summary>Show the values as a table</summary>
+        <table aria-label="Score history">
+          <thead><tr><th>Period</th><th>Risk score (0–1)</th><th>Rank</th>
+            <th>Top 10% alert</th></tr></thead>
+          <tbody>
+            {data.map((d) => (
+              <tr key={d.period}><td>{d.period}</td>
+                <td className="num">{index01(d.score)}</td>
+                <td className="num">{d.rank} of {d.n}</td>
+                <td>{d.alert ? "alert" : "no alert"}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </details>
       <p className="muted">
         <span style={{ color: "#a33b3b" }}>●</span> period in the top 10%
         alert cut ({flagged} of {data.length}); ranking score, not a

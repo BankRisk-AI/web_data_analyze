@@ -1,4 +1,5 @@
 import { FormEvent, useEffect, useState } from "react";
+import { useLoad } from "../hooks/useAsync";
 import { api } from "../api/client";
 import type { AuditRow, ManagedUser, UserChange } from "../api/types";
 import { AdminOnly } from "../auth/AuthProvider";
@@ -64,7 +65,7 @@ export function AdminUsersPage() {
         </section>
       </AdminOnly>
       <section><h2>Managed users</h2>
-        <div className="table-wrap"><table>
+        <div className="table-wrap"><table aria-label="Users">
           <thead><tr><th>Username</th><th>Role</th><th>State</th>
             <th>Actions</th></tr></thead>
           <tbody>{users.map((u) => (
@@ -89,6 +90,6 @@ export function AdminUsersPage() {
 }
 export function AdminAuditPage() {
   const [rows, setRows] = useState<AuditRow[]>([]); const [offset, setOffset] = useState(0); const [error, setError] = useState<unknown>(null); const limit = 50;
-  useEffect(() => { void api.audit({ limit, offset }).then(setRows).catch(setError); }, [offset]);
-  return <div><h1>Audit log</h1><ErrorBox error={error} /><section><div className="table-wrap"><table><thead><tr><th>At</th><th>Action</th><th>Entity</th><th>Outcome</th><th>Request</th></tr></thead><tbody>{rows.map((row) => <tr key={row.audit_id}><td>{row.at}</td><td>{row.action}</td><td>{row.entity ?? "—"} {row.entity_id ?? ""}</td><td>{row.outcome}</td><td>{row.request_id ?? "—"}</td></tr>)}</tbody></table></div><div className="row gap"><button disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - limit))}>Previous</button><button disabled={rows.length < limit} onClick={() => setOffset(offset + limit)}>Next</button></div></section></div>;
+  useLoad(() => api.audit({ limit, offset }), setRows, setError, [offset]);
+  return <div><h1>Audit log</h1><ErrorBox error={error} /><section><div className="table-wrap"><table aria-label="Audit log"><thead><tr><th>At</th><th>Action</th><th>Entity</th><th>Outcome</th><th>Request</th></tr></thead><tbody>{rows.map((row) => <tr key={row.audit_id}><td>{row.at}</td><td>{row.action}</td><td>{row.entity ?? "—"} {row.entity_id ?? ""}</td><td>{row.outcome}</td><td>{row.request_id ?? "—"}</td></tr>)}</tbody></table></div><div className="row gap"><button disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - limit))}>Previous</button><button disabled={rows.length < limit} onClick={() => setOffset(offset + limit)}>Next</button></div></section></div>;
 }

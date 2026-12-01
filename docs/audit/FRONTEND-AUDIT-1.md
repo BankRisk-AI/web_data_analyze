@@ -22,6 +22,19 @@ page broken against the contract. The BanksPage `rows.map` crash was
 a test-fake shape, not the real API (contract says `rows`); the
 normalisation added in FE-BNM already covers it.
 
+## Status after FE-FIX-1 (2026-12-01)
+
+fixed: A1 A2 A3 A5 B1 B2 B3 B4 C1 C2 C4(ML) D1 D2 D3 D4 E1 E3 E4 E5
+partly: A3 (ML admin panel still guesses keys: ml/mlFields.ts), B5 (ErrorBox
+still prints type/status), C4 (BNM bank list error not shown), C5 (bad id
+shows a spinner, no request), E2 (BNM and ML have table alternatives; the
+alert, panel, cross-section and histogram charts do not), G2, G4, H1, I1
+(CURRENT.md updated; README and PROJECT.md not)
+open: A4 A6 A7 B7 C3 C6 F1 F2 F3 G1 G3 G5 H2 H3 H4
+info (no action): B6 D5 D6 I2 I3 I4
+
+Details of each fix: docs/memory/sessions/2026-12-01-fe-fix-1.md.
+
 ## Top 10 to fix first
 
 1. D1 BNM ratios are fractions shown raw (0.2364), no % (thesis: yes).

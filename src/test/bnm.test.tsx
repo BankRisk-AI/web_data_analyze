@@ -29,7 +29,7 @@ const banks = {
     bank("f", "Failed Bank", { status: "failed", last_quarter: "2023Q4",
       licence_withdrawal: { year: 2023, date: "2023-06-14",
         note: "withdrawn by BNM",
-        source: "https://example.org/x" } }),
+        source_url: "https://example.org/x" } }),
     bank("n", "Gone Bank", { status: "no_longer_reported",
       last_quarter: "2022Q4", last_reported_quarter: "2022Q4" }),
   ],
@@ -88,10 +88,22 @@ describe("BnmPage", () => {
       expect(gone.textContent).not.toMatch(/failed/);
     });
 
+  it("shows bnm-no-data as a plain message", async () => {
+    const none = { status: 404, body: { type: "bnm-no-data",
+      title: "No data", status: 404 } };
+    mockFetch({ "GET /bnm/banks": () => banks,
+      "GET /bnm/periods": () => periods, "GET /bnm/status": () => none });
+    render(<MemoryRouter><BnmPage /></MemoryRouter>);
+    expect(await screen.findByText(/no data for this quarter/))
+      .toBeInTheDocument();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
   it("shows a clear message for 503 bnm-unavailable", async () => {
     const down = { status: 503, body: { type: "bnm-unavailable",
       title: "Unavailable", status: 503 } };
-    mockFetch({ "GET /bnm/banks": () => down, "GET /bnm/status": () => down });
+    mockFetch({ "GET /bnm/banks": () => down, "GET /bnm/status": () => down,
+      "GET /bnm/periods": () => down });
     render(<MemoryRouter><BnmPage /></MemoryRouter>);
     expect(await screen.findByText(/not available on this server/))
       .toBeInTheDocument();
@@ -119,11 +131,14 @@ describe("BnmBankPage", () => {
         period: "2024Q4", regime: "r", indicators: ind,
         profiles: { legal: { key: "legal", label: "BNM regulatory",
           regulatory: true, status: "red", rules: [{ rule_id: "R-CAP",
-            family: "capital", severity: 3, value: 7.5, threshold: 10,
+            family: "capital", severity: 3, value: 0.075, threshold: 0.1,
             threshold_source: "Reg. 111", threshold_status: "ok" }] } },
-        descriptive_checks: [{ group: "LCR", indicator: "lcr", value: 80,
-          limit: 100, limit_kind: "min", threshold_text: ">= 100",
-          breach: true, note: null, limit_source: "x" }] }),
+        descriptive_checks: [{ group: "LCR", indicator: "lcr", value: 0.8,
+          limit: 1, limit_kind: "min", threshold_text: ">= 100",
+          breach: true, counted: true, note: null, limit_source: "x" },
+        { group: "LCR", indicator: "lcr_old", value: 1.2, limit: 1,
+          limit_kind: "min", threshold_text: null, breach: false,
+          counted: false, note: null, limit_source: "old def" }] }),
     });
     render(<MemoryRouter initialEntries={["/bnm/a"]}><Routes>
       <Route path="/bnm/:id" element={<BnmBankPage />} /></Routes>
@@ -134,6 +149,15 @@ describe("BnmBankPage", () => {
     expect(within(rules).getByText("Reg. 111")).toBeInTheDocument();
     const checks = screen.getByRole("table", { name: "Descriptive checks" });
     expect(within(checks).getByText(">= 100")).toBeInTheDocument();
+    expect(within(checks).getByText("80.00 %")).toBeInTheDocument();
+    expect(within(checks).getByText(/superseded definition/))
+      .toBeInTheDocument();
+    expect(screen.getByText(/1 checks counted, 1 above limit; 1 superseded/))
+      .toBeInTheDocument();
+    expect(within(rules).getByText("7.50 %")).toBeInTheDocument();
+    expect(within(rules).getByText("10.00 %")).toBeInTheDocument();
+    expect(screen.getByRole("table", { name: "Indicator values" }))
+      .toBeInTheDocument();
     expect(screen.getByText(/outside the rules engine/)).toBeInTheDocument();
     const lv = screen.getByRole("table",
       { name: "Regulatory levels of the quarter" });

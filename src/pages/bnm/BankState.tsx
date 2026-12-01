@@ -1,5 +1,9 @@
 import type { BnmBank } from "../../api/bnm";
 import { Badge } from "../../components/Common";
+import { isoDate } from "../../lib/format";
+
+/** Only http(s) links are rendered as links. */
+const safeUrl = (u: string) => (/^https?:\/\//i.test(u) ? u : undefined);
 
 /** Active / failed / no longer reported; the last is never a failure. */
 export function BankState({ bank }: { bank: BnmBank }) {
@@ -9,9 +13,10 @@ export function BankState({ bank }: { bank: BnmBank }) {
       <span>
         <Badge kind="bad">failed</Badge>
         {l && <span className="muted">
-          {" "}licence withdrawn {l.date ?? l.year} · {l.note}
-          {" "}<a href={l.source} target="_blank" rel="noreferrer">
-            source</a></span>}
+          {" "}licence withdrawn {l.date ? isoDate(l.date) : l.year} ·{" "}
+          {l.note}{" "}
+          <a href={safeUrl(l.source_url)} target="_blank"
+            rel="noopener noreferrer">source</a></span>}
       </span>
     );
   }

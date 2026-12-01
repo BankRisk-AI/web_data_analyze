@@ -11,9 +11,12 @@ interface AuthContextValue {
   authEnabled: boolean;
   loading: boolean;
   sessionEnded: boolean;
+  /** A session refresh failed on the network; the user stays logged in. */
+  connectionProblem: boolean;
   login: (username: string, password: string) => Promise<SessionOut>;
   logout: () => Promise<void>;
 }
+const RETRY_SECONDS = 10;
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 /**
@@ -31,6 +34,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [authEnabled, setAuthEnabled] = useState(true);
   const [expires, setExpires] = useState<number | null>(null);
   const [sessionEnded, setSessionEnded] = useState(false);
+  const [connectionProblem, setConnectionProblem] = useState(false);
   const hadUser = useRef(false);
   useEffect(() => { hadUser.current = user !== null; }, [user]);
   const clear = useCallback((ended = false) => {
@@ -50,7 +54,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [clear]);
   useEffect(() => {
     if (!expires || !user) return;
-    const timer = window.setTimeout(() => { api.refresh().then((session) => { if (session) { setUser(session.user); setExpires(session.access_expires_in); } else clear(true); }).catch(() => clear(true)); }, expires * 1000 * 0.8);
+    const timer = window.setTimeout(() => {
+      api.refresh().then((session) => {
+        if (!session) { clear(true); return; }
+        setConnectionProblem(false);
+        setUser(session.user); setExpires(session.access_expires_in);
+      }).catch(() => {
+        // network error / 5xx: keep the session, show it, try again soon
+        setConnectionProblem(true); setExpires(RETRY_SECONDS / 0.8);
+      });
+    }, expires * 1000 * 0.8);
     return () => window.clearTimeout(timer);
   }, [expires, user, clear]);
   const login = useCallback(async (username: string, password: string) => {
@@ -59,7 +72,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(session.user); setExpires(session.access_expires_in); return session;
   }, []);
   const logout = useCallback(async () => { await api.logout(); clear(); }, [clear]);
-  const value = useMemo(() => ({ user, role: user?.role ?? null, isAdmin: user?.role === "admin", authEnabled, loading, sessionEnded, login, logout }), [user, authEnabled, loading, sessionEnded, login, logout]);
+  const value = useMemo(() => ({ user, role: user?.role ?? null, isAdmin: user?.role === "admin", authEnabled, loading, sessionEnded, connectionProblem, login, logout }), [user, authEnabled, loading, sessionEnded, connectionProblem, login, logout]);
   if (loading) return <Spinner label="Checking your session ..." />;
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

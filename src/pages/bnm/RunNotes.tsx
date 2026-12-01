@@ -18,11 +18,13 @@ export function RunNotes({ run, notes }: { run: BnmRun; notes: string[] }) {
   );
 }
 
-/** 503 bnm-unavailable is a normal state, not an error screen. */
+const PLAIN = ["bnm-unavailable", "bnm-no-data"];
+
+/** 503 bnm-unavailable and 404 bnm-no-data are plain messages. */
 export function BnmError({ error }: { error: unknown }) {
   if (!error) return null;
   if (error instanceof ApiError
-    && problemCode(error.problem) === "bnm-unavailable") {
+    && PLAIN.includes(problemCode(error.problem) ?? "")) {
     return <p role="status">{userMessage(error.problem)}</p>;
   }
   return <ErrorBox error={error} />;

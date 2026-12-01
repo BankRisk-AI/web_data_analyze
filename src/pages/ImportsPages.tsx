@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useLoad } from "../hooks/useAsync";
 import { Link, useParams } from "react-router-dom";
 import { api } from "../api/client";
 import type { ImportDetail, ImportSummary, JobInfo } from "../api/types";
@@ -81,8 +82,8 @@ export function ImportPage() {
   const [jobs, setJobs] = useState<JobInfo[]>([]);
   const [currentJob, setCurrentJob] = useState<JobInfo | null>(null);
   const [loading, setLoading] = useState(false);
-  useEffect(() => { api.importOne(n).then(setRep).catch(setError); }, [n]);
-  useEffect(() => { if (rep) api.importJobs(n).then(setJobs).catch(setError); }, [n, rep]);
+  useLoad(() => api.importOne(n), setRep, setError, [n]);
+  useLoad(() => api.importJobs(n), setJobs, setError, [n, rep], !!rep);
   useEffect(() => {
     if (rep?.job_id == null) { setCurrentJob(null); return; }
     api.job(rep.job_id).then(setCurrentJob).catch(setError);

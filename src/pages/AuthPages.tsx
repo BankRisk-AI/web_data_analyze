@@ -2,10 +2,13 @@ import { FormEvent, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { loginErrorMessage } from "../auth/loginError";
 import { useAuth } from "../auth/AuthProvider";
+import { safeReturnPath } from "../lib/returnPath";
+import { useEffect } from "react";
 
 export function LoginPage() {
+  useEffect(() => { document.title = "Sign in · EBA Analyst"; }, []);
   const { login, sessionEnded } = useAuth(); const navigate = useNavigate(); const location = useLocation();
-  const returnPath = new URLSearchParams(location.search).get("return") || "/";
+  const returnPath = safeReturnPath(new URLSearchParams(location.search).get("return"));
   const [username, setUsername] = useState(""); const [password, setPassword] = useState("");
   const [pending, setPending] = useState(false); const [error, setError] = useState<unknown>(null);
   const submit = async (event: FormEvent) => {

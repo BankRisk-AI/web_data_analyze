@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../../api/client";
-import type { BnmBanks, BnmPeriods, BnmStatus } from "../../api/bnm";
+import { useAsync } from "../../hooks/useAsync";
 import { Spinner } from "../../components/Common";
 import { BankState, StatusBadge } from "./BankState";
 import { BnmError, RunNotes } from "./RunNotes";
@@ -13,27 +13,19 @@ const PROFILES = [
 ];
 
 export function BnmPage() {
-  const [banks, setBanks] = useState<BnmBanks | null>(null);
-  const [periods, setPeriods] = useState<BnmPeriods | null>(null);
-  const [status, setStatus] = useState<BnmStatus | null>(null);
   const [profile, setProfile] = useState("legal");
   const [period, setPeriod] = useState<string | undefined>();
-  const [error, setError] = useState<unknown>(null);
-  useEffect(() => {
-    api.bnmBanks().then(setBanks).catch(setError);
-    api.bnmPeriods().then(setPeriods).catch(setError);
-  }, []);
-  useEffect(() => {
-    setError(null);
-    api.bnmStatus(profile, period).then((s) => {
-      setStatus(s); setPeriod((p) => p ?? s.period);
-    }).catch(setError);
-  }, [profile, period]);
+  const banks = useAsync(() => api.bnmBanks(), []);
+  const periods = useAsync(() => api.bnmPeriods(), []);
+  const status = useAsync(() => api.bnmStatus(profile, period),
+    [profile, period]);
+  const error = banks.error ?? periods.error ?? status.error;
   const quarters = useMemo(
-    () => newestFirst(periods?.periods ?? []), [periods]);
-  const byId = new Map(status?.banks.map((b) => [b.id, b]));
-  const shown = (banks?.banks ?? []).filter(
-    (b) => !status || coversQuarter(b, status.period));
+    () => newestFirst(periods.data?.periods ?? []), [periods.data]);
+  const s = status.data;
+  const byId = new Map(s?.banks.map((b) => [b.id, b]));
+  const shown = (banks.data?.banks ?? []).filter(
+    (b) => !s || coversQuarter(b, s.period));
   return (
     <div>
       <h1>Moldova (BNM)</h1>
@@ -41,9 +33,9 @@ export function BnmPage() {
       <section>
         <div className="row gap">
           <label>Quarter
-            <select value={period ?? status?.period ?? ""}
+            <select value={period ?? s?.period ?? ""}
               onChange={(e) => setPeriod(e.target.value)}>
-              {(quarters.length ? quarters : [status?.period ?? ""])
+              {(quarters.length ? quarters : [s?.period ?? ""])
                 .map((q) => <option key={q}>{q}</option>)}
             </select>
           </label>
@@ -55,29 +47,29 @@ export function BnmPage() {
             </select>
           </label>
         </div>
-        {status && (
+        {s && (
           <p role="status">
-            Profile: <strong>{status.profile.label}</strong>
-            {!status.profile.regulatory && " (non-regulatory)"} · quarter{" "}
-            {status.period}
+            Profile: <strong>{s.profile.label}</strong>
+            {!s.profile.regulatory && " (non-regulatory)"} · quarter{" "}
+            {s.period}
           </p>
         )}
-        {!status && !error && <Spinner />}
-        {status && (
+        {status.loading && <Spinner />}
+        {s && (
           <div className="table-wrap">
             <table aria-label="BNM banks">
               <thead><tr><th>Bank</th><th>Bank state</th>
                 <th>Status</th><th>Reason</th></tr></thead>
               <tbody>
                 {shown.map((b) => {
-                  const s = byId.get(b.id);
+                  const row = byId.get(b.id);
                   return (
                     <tr key={b.id}>
                       <td><Link to={`/bnm/${b.id}`}>{b.name}</Link></td>
                       <td><BankState bank={b} /></td>
-                      <td>{s ? <StatusBadge status={s.status} />
+                      <td>{row ? <StatusBadge status={row.status} />
                         : <span className="muted">—</span>}</td>
-                      <td className="muted">{s?.reason ?? ""}</td>
+                      <td className="muted">{row?.reason ?? ""}</td>
                     </tr>
                   );
                 })}
@@ -85,10 +77,10 @@ export function BnmPage() {
             </table>
           </div>
         )}
-        {banks && <p className="muted">Sector benchmark (not a bank):{" "}
-          {banks.benchmark.name} · {banks.benchmark.role}</p>}
+        {banks.data && <p className="muted">Sector benchmark (not a bank):{" "}
+          {banks.data.benchmark.name} · {banks.data.benchmark.role}</p>}
       </section>
-      {status && <RunNotes run={status.run} notes={status.notes} />}
+      {s && <RunNotes run={s.run} notes={s.notes} />}
     </div>
   );
 }

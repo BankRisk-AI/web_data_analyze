@@ -45,13 +45,41 @@ export function broadcastLogout() {
   channel?.postMessage({ type: "logout", at: Date.now() });
 }
 
-async function performRefresh(): Promise<SessionOut | null> {
+/** Refresh could not be completed (network error or 5xx): not logged out. */
+export class ConnectionProblem extends Error {
+  constructor() {
+    super("connection problem"); this.name = "ConnectionProblem";
+  }
+}
+/** Waits between refresh attempts (ms); tests shorten it. */
+export const refreshBackoff = { delays: [500, 1500, 4000] };
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** One attempt: the response, or null on a network error. */
+async function refreshOnce(): Promise<Response | null> {
   const headers: Record<string, string> = {};
   const token = csrfValue();
   if (token) headers["X-CSRF-Token"] = token;
-  const res = await fetch("/api/auth/refresh",
-    { method: "POST", headers, credentials: "include" });
-  if (!res.ok) return null;
+  try {
+    return await fetch("/api/auth/refresh",
+      { method: "POST", headers, credentials: "include" });
+  } catch { return null; }
+}
+
+/**
+ * null = the server said 401: the session is over. A network error or any
+ * other failure is retried with backoff, then ConnectionProblem is thrown
+ * (the session is kept).
+ */
+async function performRefresh(): Promise<SessionOut | null> {
+  let res: Response | null = null;
+  for (let i = 0; ; i++) {
+    res = await refreshOnce();
+    if (res?.status === 401) return null;
+    if (res?.ok) break;
+    if (i >= refreshBackoff.delays.length) throw new ConnectionProblem();
+    await sleep(refreshBackoff.delays[i]);
+  }
   const session = await res.json() as SessionOut;
   csrfToken = session.csrf_token;
   lastRefreshAt = Date.now();
@@ -64,7 +92,9 @@ async function performRefresh(): Promise<SessionOut | null> {
 
 /** True when /me answers 200: another tab already renewed the cookies. */
 async function peerRefreshed(): Promise<SessionOut | null> {
-  const res = await fetch("/api/auth/me", { credentials: "include" });
+  let res: Response;
+  try { res = await fetch("/api/auth/me", { credentials: "include" }); }
+  catch { return null; }
   if (!res.ok) return null;
   const { csrf_token, ...user } = await res.json() as Me;
   if (csrf_token) csrfToken = csrf_token;

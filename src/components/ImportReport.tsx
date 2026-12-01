@@ -19,7 +19,7 @@ export function ImportReport({ report }: { report: ImportDetail }) {
       {report.error && <div className="error" role="alert"><strong>Rejected</strong> {report.error}</div>}
       <h3>Files</h3>
       <div className="table-wrap">
-        <table>
+        <table aria-label="Files of the import">
           <thead><tr><th>File</th><th>Type</th><th>Encoding</th><th className="num">Size</th><th className="num">Rows</th><th className="num">Aggregate rows</th><th className="num">Seconds</th><th>Staging table</th></tr></thead>
           <tbody>
             {report.files.map((f) => (

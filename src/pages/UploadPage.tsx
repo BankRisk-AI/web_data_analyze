@@ -1,5 +1,6 @@
 import { AdminOnly } from "../auth/AuthProvider";
-import { useEffect, useRef, useState, type DragEvent } from "react";
+import { useLoad } from "../hooks/useAsync";
+import { useRef, useState, type DragEvent } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api/client";
 import { classifyName, extensionOf, formatBytes } from "../api/classify";
@@ -21,7 +22,7 @@ function UploadForm() {
   const [dragging, setDragging] = useState(false);
   const input = useRef<HTMLInputElement>(null);
 
-  useEffect(() => { api.config().then(setConfig).catch(() => undefined); }, []);
+  useLoad(() => api.config(), setConfig, undefined, []);
   const maxBytes = config.max_upload_mb * 1024 * 1024;
   const problemOf = (f: File): string | null =>
     !config.accepted_extensions.includes(extensionOf(f.name)) ? `only ${config.accepted_extensions.join(" and ")} files are accepted`

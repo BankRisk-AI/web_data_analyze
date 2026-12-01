@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { api } from "../../api/client";
 import type { MlRecord } from "../../api/types";
+import { useLoad } from "../../hooks/useAsync";
+import { pct } from "../../lib/format";
 import { int, isChampion, modelId, modelName, str } from "./mlFields";
 
 const ALERT_KEYS = ["default_alert_mode", "alert_mode", "threshold_setting"];
@@ -11,11 +13,9 @@ export function ChampionPanel({ models, topShare }: {
   const champion = models.find(isChampion);
   const id = champion ? modelId(champion) : null;
   const [card, setCard] = useState<MlRecord | null>(null);
-  useEffect(() => {
-    setCard(null);
-    if (!id) return;
-    api.mlModel(id).then(setCard).catch(() => setCard(champion ?? null));
-  }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setCard(null); }, [id]);
+  useLoad(() => api.mlModel(id!), setCard,
+    () => setCard(champion ?? null), [id], !!id);
   const row = card ?? champion;
   const design = row ? ["target", "grid", "feature_set", "label"]
     .map((k) => str(row, k)).filter(Boolean).join(" · ") : "";
@@ -34,7 +34,7 @@ export function ChampionPanel({ models, topShare }: {
           <dt>Design</dt><dd>{design || "not recorded on the card"}</dd>
           <dt>Default alert mode</dt>
           <dd>{mode || "not recorded on the card"}
-            {topShare != null && ` (platform top share ${topShare * 100}%)`}
+            {topShare != null && ` (platform top share ${pct(topShare, 0)})`}
           </dd>
         </dl>
       )}

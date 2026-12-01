@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useLoad } from "../../hooks/useAsync";
 import { Link } from "react-router-dom";
 import { api, ApiError } from "../../api/client";
 import { problemCode } from "../../api/errors";
@@ -29,7 +30,7 @@ export function AdminMlPage() {
     api.mlModels({ page: 1, page_size: 50 }),
   ]).then(([e, m]) => { setExperiments(e.rows); setModels(m.rows); })
     .catch(setError), []);
-  useEffect(() => { api.mlOptions().then(setOptions).catch(setError); }, []);
+  useLoad(() => api.mlOptions(), setOptions, setError, []);
   useEffect(() => { void reload(); }, [reload]);
   const jobStatus = job?.status;
   useEffect(() => {

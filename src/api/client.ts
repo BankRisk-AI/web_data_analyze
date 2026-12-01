@@ -13,13 +13,12 @@ import type {
 } from "./bnm";
 import type { MlBankHistory, MlBankScores } from "./mlScores";
 import { broadcastLogout, configureAuth, csrfValue, refreshSession, sessionLost, setCsrfToken } from "./session";
-import { networkProblem, problemCode } from "./errors";
+import { ApiError, connectionProblem, networkProblem, problemCode } from "./errors";
+import { currentSignal } from "./signal";
+import { uploadFiles } from "./upload";
 export { configureAuth, setCsrfToken };
 
-/** Raised for every non-2xx answer; carries the RFC 9457 problem details sent by the server. */
-export class ApiError extends Error {
-  constructor(public problem: Problem) { super(problem.title); this.name = "ApiError"; }
-}
+export { ApiError };
 
 async function problemFrom(res: Response): Promise<Problem> {
   try {
@@ -57,18 +56,26 @@ function jsonInit(method: string, body?: unknown): RequestInit {
 }
 
 async function request<T>(path: string, init: RequestInit = {}, tried: Retry = {}): Promise<T> {
+  const signal = init.signal ?? currentSignal();
+  if (signal && !init.signal) init = { ...init, signal };
   const method = init.method ?? "GET";
   const headers = new Headers(init.headers);
   const token = csrfValue();
   if (isStateChanging(method) && token) headers.set("X-CSRF-Token", token);
   let res: Response;
   try { res = await fetch(`/api${path}`, { ...init, headers, credentials: "include" }); }
-  catch { throw new ApiError(networkProblem); }
+  catch (e) {
+    if (signal?.aborted) throw e;
+    throw new ApiError(networkProblem);
+  }
   if (!res.ok) {
     const problem = await problemFrom(res);
     const code = problemCode(problem);
     if (res.status === 401 && code === "token-expired" && !tried.refreshed && !NO_REFRESH.includes(path)) {
-      if (await refreshSession()) return request<T>(path, init, { ...tried, refreshed: true });
+      let renewed;
+      try { renewed = await refreshSession(); }
+      catch { throw new ApiError(connectionProblem); }
+      if (renewed) return request<T>(path, init, { ...tried, refreshed: true });
     }
     if (res.status === 403 && code === "csrf-failed" && !tried.csrf && path !== "/auth/me") {
       const me = await request<Me>("/auth/me", {}, { csrf: true });
@@ -82,32 +89,6 @@ async function request<T>(path: string, init: RequestInit = {}, tried: Retry = {
   }
   if (res.status === 204) return undefined as T;
   return (await res.json()) as T;
-}
-
-/** Upload with progress: fetch cannot report upload progress, XMLHttpRequest can. */
-export function uploadFiles(files: File[], edition: string, onProgress: (loaded: number, total: number) => void): Promise<ImportDetail> {
-  return new Promise((resolve, reject) => {
-    const form = new FormData();
-    files.forEach((f) => form.append("files", f));
-    if (edition.trim()) form.append("edition", edition.trim());
-    const xhr = new XMLHttpRequest();
-    xhr.open("POST", "/api/imports");
-    xhr.withCredentials = true;
-    const token = csrfValue();
-    if (token) xhr.setRequestHeader("X-CSRF-Token", token);
-    xhr.upload.onprogress = (e) => { if (e.lengthComputable) onProgress(e.loaded, e.total); };
-    xhr.onerror = () => reject(new ApiError({ title: "Cannot reach the loading module", status: 0, detail: "Is `python -m eba_ingest serve` running?" }));
-    xhr.onload = () => {
-      let body: unknown = null;
-      try { body = JSON.parse(xhr.responseText); } catch { /* not JSON */ }
-      if (xhr.status >= 200 && xhr.status < 300) resolve(body as ImportDetail);
-      else {
-        const j = (body ?? {}) as Partial<Problem>;
-        reject(new ApiError({ type: j.type, title: j.title ?? "Request failed", status: j.status ?? xhr.status, detail: j.detail }));
-      }
-    };
-    xhr.send(form);
-  });
 }
 
 /** The backend answers `items`; older mocks use `rows`. Expose both. */

@@ -1,6 +1,14 @@
 # Current Project State
 
 ## Current work
+FE-FIX-1 done (2026-12-01): src/lib/format.ts (all numbers),
+useAsync/useLoad (race-safe loading, every page effect), models pages
+on documented fields, BNM source_url/counted/levels/periods, refresh
+retry (no logout on network error), upload session handling, WCAG
+contrast, page titles, table labels. 136 tests pass. Audit status in
+docs/audit/FRONTEND-AUDIT-1.md (open: A4 A6 A7 B7 C3 C6 F1-F3 G1 G3
+G5 H2-H4). Unverified against the live API.
+
 BNM levels (2026-12-01): chart draws per-quarter regulatory
 minima/buffer levels from series[].minima (stepAfter, source in
 tooltip, table LevelsTable); full licence date; quarter selector from

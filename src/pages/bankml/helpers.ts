@@ -44,19 +44,13 @@ export function groupContributions(
 
 export const defaultAlert = (m: MlModelScore): MlAlertSetting | undefined =>
   m.alerts.find((a) => a.setting === DEFAULT_MODE);
+/** The fixed-threshold mode (`operating_point_*`), if the model has one. */
 export const thresholdAlert = (m: MlModelScore) =>
-  m.alerts.find((a) => a.setting !== DEFAULT_MODE
-    && a.threshold != null);
+  m.alerts.find((a) => a.setting.startsWith("operating_point"));
 
-export const fmt = (v: number | null | undefined, digits = 3) =>
-  v == null ? "—" : v.toFixed(digits);
-export const monthOf = (d: string) => d.slice(0, 7);
-
-/** Events caught in the top 10%: recall x events (the card has no count). */
+/** Events caught in the top 10%: recall x events, approximate. */
 export function eventsCaught(m: MlModelScore): string {
   const { recall_top10: r, n_events: n } = m.test_metrics;
   if (r == null || n == null) return "—";
-  return `${Math.round(r * n)} of ${n}`;
+  return `≈ ${Math.round(r * n)} of ${n}`;
 }
-export const ciText = (ci?: number[] | null) =>
-  ci && ci.length === 2 ? `${ci[0].toFixed(2)}–${ci[1].toFixed(2)}` : "—";

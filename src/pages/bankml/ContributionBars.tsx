@@ -3,6 +3,7 @@ import {
   XAxis, YAxis,
 } from "recharts";
 import type { MlContribution } from "../../api/mlScores";
+import { signed } from "../../lib/format";
 import { groupContributions } from "./helpers";
 
 const UP = "#a33b3b";
@@ -13,10 +14,9 @@ export function ContributionBars({ items }: { items: MlContribution[] }) {
   if (!groups.length && !missing.length) {
     return <p className="muted">No contributions stored.</p>;
   }
-  const signed = (v: number) => `${v > 0 ? "+" : ""}${v.toFixed(3)}`;
   return (
     <div>
-      <h3>Top contributions</h3>
+      <h3>Top contributions (score units)</h3>
       <ResponsiveContainer width="100%" height={36 * groups.length + 30}>
         <BarChart data={groups} layout="vertical"
           margin={{ left: 16, right: 16 }}>
