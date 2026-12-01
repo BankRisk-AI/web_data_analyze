@@ -8,6 +8,7 @@ import type {
   Me, NewUser, PasswordReset, SessionOut, UserChange,
 } from "./types";
 
+import type { MlBankHistory, MlBankScores } from "./mlScores";
 import { broadcastLogout, configureAuth, csrfValue, refreshSession, sessionLost, setCsrfToken } from "./session";
 import { networkProblem, problemCode } from "./errors";
 export { configureAuth, setCsrfToken };
@@ -203,6 +204,10 @@ export const api = {
   promoteMlModel: (id: number) => request<MlModel>(`/ml/models/${id}/champion`, jsonInit("POST")),
   archiveMlModel: (id: number) => request<MlModel>(withQuery(`/ml/models/${id}/archive`, { confirm: id }), jsonInit("POST")),
   deleteMlModel: (id: number, modelName: string) => request<Record<string, unknown>>(`/ml/models/${id}`, { ...jsonInit("DELETE", { model_name: modelName }) }),
+  mlBankScores: (bankId: number, period?: string) => request<MlBankScores>(
+    withQuery(`/ml/banks/${bankId}/scores`, { period })),
+  mlBankHistory: (bankId: number, modelId?: number) => request<MlBankHistory>(
+    withQuery(`/ml/banks/${bankId}/history`, { model_id: modelId })),
   mlPredictions: (query?: { page?: number; page_size?: number; champion_only?: boolean }) => mlPage(request<MlPage<MlPrediction>>(
     withQuery("/ml/predictions", query))),
 };

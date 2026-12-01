@@ -1,6 +1,13 @@
 # Current Project State
 
 ## Current work
+FE-BANK-ML done (2026-12-01): ML panel on bank Alerts tab
+(src/pages/bankml/) from /ml/banks/{id}/scores + /history only.
+Contributions grouped by base_indicator, :missing separate. Tests:
+81 pass (src/test/bankml.test.tsx). Unverified vs live API (no
+example payload given). ChampionPredictionsPanel is now dead code.
+authUi.test.tsx logs an unhandled BanksPage error (pre-existing).
+
 FE-ADMIN-1 done (2026-11-30): admin controls wrapped in AdminOnly
 (imports, upload, processing, users, ML); ConfirmDialog + useConfirm
 (src/components) replace window.prompt/confirm; ML admin page split in

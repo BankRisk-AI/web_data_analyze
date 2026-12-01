@@ -10,7 +10,7 @@ paths:
   /api/auth/login:
     post:
       tags:
-        - auth
+      - auth
       summary: 'Log in (browser): tokens in HttpOnly cookies'
       operationId: auth_login
       requestBody:
@@ -45,7 +45,7 @@ paths:
   /api/auth/token:
     post:
       tags:
-        - auth
+      - auth
       summary: 'Log in (API client, Swagger UI): the access token in the body; no
         refresh token, no cookies'
       operationId: auth_token
@@ -75,7 +75,7 @@ paths:
   /api/auth/refresh:
     post:
       tags:
-        - auth
+      - auth
       summary: Rotate the refresh cookie (browser)
       operationId: auth_refresh
       responses:
@@ -98,7 +98,7 @@ paths:
   /api/auth/logout:
     post:
       tags:
-        - auth
+      - auth
       summary: End the login session (revokes the refresh-token family)
       operationId: auth_logout
       responses:
@@ -113,7 +113,7 @@ paths:
   /api/auth/me:
     get:
       tags:
-        - auth
+      - auth
       summary: The current user and role
       operationId: auth_me
       responses:
@@ -129,11 +129,11 @@ paths:
             application/problem+json:
               schema: *id001
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/admin/users:
     get:
       tags:
-        - admin
+      - admin
       summary: All users
       operationId: admin_list_users
       responses:
@@ -147,10 +147,10 @@ paths:
                 type: array
                 title: Response Admin List Users
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
     post:
       tags:
-        - admin
+      - admin
       summary: Create a user
       operationId: admin_create_user
       requestBody:
@@ -177,20 +177,20 @@ paths:
             application/problem+json:
               schema: *id001
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/admin/users/{user_id}:
     patch:
       tags:
-        - admin
+      - admin
       summary: Change role or disable/enable a user
       operationId: admin_update_user
       parameters:
-        - name: user_id
-          in: path
-          required: true
-          schema:
-            type: integer
-            title: User Id
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: User Id
       requestBody:
         required: true
         content:
@@ -220,20 +220,20 @@ paths:
             application/problem+json:
               schema: *id001
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/admin/users/{user_id}/password:
     post:
       tags:
-        - admin
+      - admin
       summary: Set a new password for a user
       operationId: admin_reset_password
       parameters:
-        - name: user_id
-          in: path
-          required: true
-          schema:
-            type: integer
-            title: User Id
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: User Id
       requestBody:
         required: true
         content:
@@ -258,28 +258,28 @@ paths:
             application/problem+json:
               schema: *id001
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/admin/audit:
     get:
       tags:
-        - admin
+      - admin
       summary: Audit log, newest first
       operationId: admin_list_audit
       parameters:
-        - name: limit
-          in: query
-          required: false
-          schema:
-            type: integer
-            default: 100
-            title: Limit
-        - name: offset
-          in: query
-          required: false
-          schema:
-            type: integer
-            default: 0
-            title: Offset
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          default: 100
+          title: Limit
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          default: 0
+          title: Offset
       responses:
         '200':
           description: Successful Response
@@ -296,11 +296,11 @@ paths:
             application/problem+json:
               schema: *id001
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/health:
     get:
       tags:
-        - system
+      - system
       summary: Is the application usable? (public, status only)
       description: 'Public liveness check: only `status`. Details are in `GET /api/health/details`
         (login required).'
@@ -315,7 +315,7 @@ paths:
   /api/health/details:
     get:
       tags:
-        - system
+      - system
       summary: Database, queue and worker state
       operationId: get_health_details
       responses:
@@ -331,11 +331,11 @@ paths:
             application/problem+json:
               schema: *id001
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/meta:
     get:
       tags:
-        - system
+      - system
       summary: Enumerations and error types for the client
       operationId: get_meta
       responses:
@@ -346,21 +346,21 @@ paths:
               schema:
                 $ref: '#/components/schemas/Meta'
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/jobs/{job_id}:
     get:
       tags:
-        - system
+      - system
       summary: State of any job
       description: 'Generic polling endpoint: works for every job kind of every module.'
       operationId: get_job
       parameters:
-        - name: job_id
-          in: path
-          required: true
-          schema:
-            type: integer
-            title: Job Id
+      - name: job_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Job Id
       responses:
         '200':
           description: Successful Response
@@ -379,20 +379,20 @@ paths:
             application/problem+json:
               schema: *id001
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/imports/{import_id}/jobs:
     get:
       tags:
-        - system
+      - system
       summary: Every job of an import, newest first
       operationId: list_import_jobs
       parameters:
-        - name: import_id
-          in: path
-          required: true
-          schema:
-            type: integer
-            title: Import Id
+      - name: import_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Import Id
       responses:
         '200':
           description: Successful Response
@@ -409,11 +409,11 @@ paths:
             application/problem+json:
               schema: *id001
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/config:
     get:
       tags:
-        - ingest
+      - ingest
       summary: Upload limits
       description: 'What the interface needs before offering an upload: the size limit
         and the accepted extensions.'
@@ -426,11 +426,11 @@ paths:
               schema:
                 $ref: '#/components/schemas/IngestConfig'
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/imports:
     get:
       tags:
-        - ingest
+      - ingest
       summary: List imports, newest first
       operationId: list_imports
       responses:
@@ -444,10 +444,10 @@ paths:
                 type: array
                 title: Response List Imports
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
     post:
       tags:
-        - ingest
+      - ingest
       summary: Upload the original files of one import
       description: 'Stores the files untouched (sha256, read-only), registers the
         import and queues the loading job.
@@ -494,20 +494,20 @@ paths:
             application/problem+json:
               schema: *id001
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/imports/{import_id}:
     get:
       tags:
-        - ingest
+      - ingest
       summary: Report and live state of one import
       operationId: get_import
       parameters:
-        - name: import_id
-          in: path
-          required: true
-          schema:
-            type: integer
-            title: Import Id
+      - name: import_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Import Id
       responses:
         '200':
           description: Successful Response
@@ -526,30 +526,30 @@ paths:
             application/problem+json:
               schema: *id001
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/imports/{import_id}/staging:
     delete:
       tags:
-        - ingest
+      - ingest
       summary: Drop the staging tables of an import
       description: The stored original files are never touched. Admin only; `confirm`
         must equal the import id; audited.
       operationId: drop_staging
       parameters:
-        - name: import_id
-          in: path
-          required: true
-          schema:
-            type: integer
-            title: Import Id
-        - name: confirm
-          in: query
-          required: true
-          schema:
-            type: integer
-            description: 'Must equal the import id: exact confirmation of the deletion'
-            title: Confirm
+      - name: import_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Import Id
+      - name: confirm
+        in: query
+        required: true
+        schema:
+          type: integer
           description: 'Must equal the import id: exact confirmation of the deletion'
+          title: Confirm
+        description: 'Must equal the import id: exact confirmation of the deletion'
       responses:
         '200':
           description: Successful Response
@@ -583,20 +583,20 @@ paths:
             application/problem+json:
               schema: *id001
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/imports/{import_id}/load:
     post:
       tags:
-        - ingest
+      - ingest
       summary: Queue promotion of a validated import into public tables
       operationId: queue_load
       parameters:
-        - name: import_id
-          in: path
-          required: true
-          schema:
-            type: integer
-            title: Import Id
+      - name: import_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Import Id
       responses:
         '202':
           description: Successful Response
@@ -630,11 +630,11 @@ paths:
             application/problem+json:
               schema: *id001
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/processing/config:
     get:
       tags:
-        - processing
+      - processing
       summary: Limits, enumerations and the validation rules
       description: 'Everything the interface needs to build its controls without hard-coding:
         limits, allowed values and the rule catalogue.'
@@ -647,11 +647,11 @@ paths:
               schema:
                 $ref: '#/components/schemas/ProcessingConfig'
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/imports/{import_id}/datasets:
     get:
       tags:
-        - processing
+      - processing
       summary: Staged data files of an import
       description: 'One entry per data file whose staging table still exists: columns
         with roles, rows and the periods found.
@@ -659,12 +659,12 @@ paths:
         Empty when the staging tables were dropped.'
       operationId: list_datasets
       parameters:
-        - name: import_id
-          in: path
-          required: true
-          schema:
-            type: integer
-            title: Import Id
+      - name: import_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Import Id
       responses:
         '200':
           description: Successful Response
@@ -686,20 +686,20 @@ paths:
             application/problem+json:
               schema: *id001
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/datasets/{file_id}:
     get:
       tags:
-        - processing
+      - processing
       summary: One staged data file
       operationId: get_dataset
       parameters:
-        - name: file_id
-          in: path
-          required: true
-          schema:
-            type: integer
-            title: File Id
+      - name: file_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: File Id
       responses:
         '200':
           description: Successful Response
@@ -718,105 +718,105 @@ paths:
             application/problem+json:
               schema: *id001
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/datasets/{file_id}/preview:
     get:
       tags:
-        - processing
+      - processing
       summary: A page of rows
       description: Rows exactly as loaded (all text). Filters combine with AND; unknown
         columns are refused with the list of valid ones.
       operationId: preview_dataset
       parameters:
-        - name: file_id
-          in: path
-          required: true
-          schema:
-            type: integer
-            title: File Id
-        - name: page
-          in: query
-          required: false
-          schema:
-            type: integer
-            minimum: 1
-            default: 1
-            title: Page
-        - name: page_size
-          in: query
-          required: false
-          schema:
-            type: integer
-            maximum: 1000
-            minimum: 1
-            default: 50
-            title: Page Size
-        - name: sort
-          in: query
-          required: false
-          schema:
-            anyOf:
-              - type: string
-              - type: 'null'
-            description: Column to sort by (amount sorts numerically)
-            title: Sort
+      - name: file_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: File Id
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+          title: Page
+      - name: page_size
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 1000
+          minimum: 1
+          default: 50
+          title: Page Size
+      - name: sort
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
           description: Column to sort by (amount sorts numerically)
-        - name: order
-          in: query
-          required: false
-          schema:
-            type: string
-            pattern: ^(asc|desc)$
-            default: asc
-            title: Order
-        - name: period
-          in: query
-          required: false
-          schema:
-            anyOf:
-              - type: string
-                pattern: ^[0-9]{6}$
-              - type: 'null'
-            description: Period as in the file, YYYYMM
-            examples:
-              - '202006'
-            title: Period
+          title: Sort
+        description: Column to sort by (amount sorts numerically)
+      - name: order
+        in: query
+        required: false
+        schema:
+          type: string
+          pattern: ^(asc|desc)$
+          default: asc
+          title: Order
+      - name: period
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            pattern: ^[0-9]{6}$
+          - type: 'null'
           description: Period as in the file, YYYYMM
-        - name: lei
-          in: query
-          required: false
-          schema:
-            anyOf:
-              - type: string
-              - type: 'null'
-            title: Lei
-        - name: item
-          in: query
-          required: false
-          schema:
-            anyOf:
-              - type: string
-              - type: 'null'
-            title: Item
-        - name: dim
-          in: query
-          required: false
-          schema:
-            anyOf:
-              - type: array
-                items:
-                  type: string
-              - type: 'null'
-            description: Dimension filter column:value, repeatable (e.g. perf_status:2)
-            title: Dim
+          examples:
+          - '202006'
+          title: Period
+        description: Period as in the file, YYYYMM
+      - name: lei
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Lei
+      - name: item
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Item
+      - name: dim
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: array
+            items:
+              type: string
+          - type: 'null'
           description: Dimension filter column:value, repeatable (e.g. perf_status:2)
-        - name: exclude_aggregate
-          in: query
-          required: false
-          schema:
-            type: boolean
-            default: false
-            title: Exclude Aggregate
+          title: Dim
+        description: Dimension filter column:value, repeatable (e.g. perf_status:2)
+      - name: exclude_aggregate
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+          title: Exclude Aggregate
       responses:
         '200':
           description: Successful Response
@@ -840,69 +840,69 @@ paths:
             application/problem+json:
               schema: *id001
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/datasets/{file_id}/items:
     get:
       tags:
-        - processing
+      - processing
       summary: Catalogue of items with null and label checks
       description: The list the interface needs to fill the item selectors of the
         histogram and the scatter plot.
       operationId: list_items
       parameters:
-        - name: file_id
-          in: path
-          required: true
-          schema:
-            type: integer
-            title: File Id
-        - name: q
-          in: query
-          required: false
-          schema:
-            anyOf:
-              - type: string
-              - type: 'null'
-            description: Search in item code and label
-            title: Q
+      - name: file_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: File Id
+      - name: q
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
           description: Search in item code and label
-        - name: page
-          in: query
-          required: false
-          schema:
-            type: integer
-            minimum: 1
-            default: 1
-            title: Page
-        - name: page_size
-          in: query
-          required: false
-          schema:
-            type: integer
-            maximum: 1000
-            minimum: 1
-            default: 50
-            title: Page Size
-        - name: period
-          in: query
-          required: false
-          schema:
-            anyOf:
-              - type: string
-                pattern: ^[0-9]{6}$
-              - type: 'null'
-            description: Period as in the file, YYYYMM
-            examples:
-              - '202006'
-            title: Period
+          title: Q
+        description: Search in item code and label
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+          title: Page
+      - name: page_size
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 1000
+          minimum: 1
+          default: 50
+          title: Page Size
+      - name: period
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            pattern: ^[0-9]{6}$
+          - type: 'null'
           description: Period as in the file, YYYYMM
-        - name: exclude_aggregate
-          in: query
-          required: false
-          schema:
-            type: boolean
-            default: true
-            title: Exclude Aggregate
+          examples:
+          - '202006'
+          title: Period
+        description: Period as in the file, YYYYMM
+      - name: exclude_aggregate
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: true
+          title: Exclude Aggregate
       responses:
         '200':
           description: Successful Response
@@ -926,56 +926,56 @@ paths:
             application/problem+json:
               schema: *id001
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/datasets/{file_id}/profile:
     get:
       tags:
-        - processing
+      - processing
       summary: 'Per-column profile: nulls, distinct values, top values'
       operationId: profile_dataset
       parameters:
-        - name: file_id
-          in: path
-          required: true
-          schema:
-            type: integer
-            title: File Id
-        - name: distinct
-          in: query
-          required: false
-          schema:
-            type: boolean
-            default: true
-            title: Distinct
-        - name: top
-          in: query
-          required: false
-          schema:
-            type: integer
-            maximum: 20
-            minimum: 0
-            default: 5
-            title: Top
-        - name: period
-          in: query
-          required: false
-          schema:
-            anyOf:
-              - type: string
-                pattern: ^[0-9]{6}$
-              - type: 'null'
-            description: Period as in the file, YYYYMM
-            examples:
-              - '202006'
-            title: Period
+      - name: file_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: File Id
+      - name: distinct
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: true
+          title: Distinct
+      - name: top
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 20
+          minimum: 0
+          default: 5
+          title: Top
+      - name: period
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            pattern: ^[0-9]{6}$
+          - type: 'null'
           description: Period as in the file, YYYYMM
-        - name: exclude_aggregate
-          in: query
-          required: false
-          schema:
-            type: boolean
-            default: false
-            title: Exclude Aggregate
+          examples:
+          - '202006'
+          title: Period
+        description: Period as in the file, YYYYMM
+      - name: exclude_aggregate
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+          title: Exclude Aggregate
       responses:
         '200':
           description: Successful Response
@@ -999,60 +999,60 @@ paths:
             application/problem+json:
               schema: *id001
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/datasets/{file_id}/nulls:
     get:
       tags:
-        - processing
+      - processing
       summary: Null analysis by period or by item
       operationId: nulls_dataset
       parameters:
-        - name: file_id
-          in: path
-          required: true
-          schema:
-            type: integer
-            title: File Id
-        - name: by
-          in: query
-          required: false
-          schema:
-            type: string
-            pattern: ^(period|item)$
-            description: 'period: a matrix of nulls per column and period; item: the
+      - name: file_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: File Id
+      - name: by
+        in: query
+        required: false
+        schema:
+          type: string
+          pattern: ^(period|item)$
+          description: 'period: a matrix of nulls per column and period; item: the
             items with the most empty amounts'
-            default: period
-            title: By
-          description: 'period: a matrix of nulls per column and period; item: the items
+          default: period
+          title: By
+        description: 'period: a matrix of nulls per column and period; item: the items
           with the most empty amounts'
-        - name: columns
-          in: query
-          required: false
-          schema:
-            anyOf:
-              - type: array
-                items:
-                  type: string
-              - type: 'null'
-            description: Columns to count (by=period); default all
-            title: Columns
+      - name: columns
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: array
+            items:
+              type: string
+          - type: 'null'
           description: Columns to count (by=period); default all
-        - name: limit
-          in: query
-          required: false
-          schema:
-            type: integer
-            maximum: 200
-            minimum: 1
-            default: 20
-            title: Limit
-        - name: exclude_aggregate
-          in: query
-          required: false
-          schema:
-            type: boolean
-            default: false
-            title: Exclude Aggregate
+          title: Columns
+        description: Columns to count (by=period); default all
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 200
+          minimum: 1
+          default: 20
+          title: Limit
+      - name: exclude_aggregate
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+          title: Exclude Aggregate
       responses:
         '200':
           description: Successful Response
@@ -1076,87 +1076,87 @@ paths:
             application/problem+json:
               schema: *id001
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/datasets/{file_id}/histogram:
     get:
       tags:
-        - processing
+      - processing
       summary: Distribution of the amounts of one item
       description: Equal-width (or logarithmic) bins with summary statistics. `clip`
         hides the tails from the bins but still counts them in `outside`.
       operationId: histogram_dataset
       parameters:
-        - name: file_id
-          in: path
-          required: true
-          schema:
-            type: integer
-            title: File Id
-        - name: item
-          in: query
-          required: true
-          schema:
-            type: string
-            description: Item code (see /items)
-            title: Item
+      - name: file_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: File Id
+      - name: item
+        in: query
+        required: true
+        schema:
+          type: string
           description: Item code (see /items)
-        - name: period
-          in: query
-          required: false
-          schema:
-            anyOf:
-              - type: string
-                pattern: ^[0-9]{6}$
-              - type: 'null'
-            description: Period as in the file, YYYYMM
-            examples:
-              - '202006'
-            title: Period
+          title: Item
+        description: Item code (see /items)
+      - name: period
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            pattern: ^[0-9]{6}$
+          - type: 'null'
           description: Period as in the file, YYYYMM
-        - name: bins
-          in: query
-          required: false
-          schema:
-            type: integer
-            maximum: 200
-            minimum: 1
-            default: 30
-            title: Bins
-        - name: scale
-          in: query
-          required: false
-          schema:
-            type: string
-            pattern: ^(linear|log)$
-            default: linear
-            title: Scale
-        - name: clip
-          in: query
-          required: false
-          schema:
-            type: string
-            pattern: ^(none|p01-p99|iqr)$
-            default: none
-            title: Clip
-        - name: dim
-          in: query
-          required: false
-          schema:
-            anyOf:
-              - type: array
-                items:
-                  type: string
-              - type: 'null'
-            description: Dimension filter column:value, repeatable (e.g. perf_status:2)
-            title: Dim
+          examples:
+          - '202006'
+          title: Period
+        description: Period as in the file, YYYYMM
+      - name: bins
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 200
+          minimum: 1
+          default: 30
+          title: Bins
+      - name: scale
+        in: query
+        required: false
+        schema:
+          type: string
+          pattern: ^(linear|log)$
+          default: linear
+          title: Scale
+      - name: clip
+        in: query
+        required: false
+        schema:
+          type: string
+          pattern: ^(none|p01-p99|iqr)$
+          default: none
+          title: Clip
+      - name: dim
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: array
+            items:
+              type: string
+          - type: 'null'
           description: Dimension filter column:value, repeatable (e.g. perf_status:2)
-        - name: exclude_aggregate
-          in: query
-          required: false
-          schema:
-            type: boolean
-            default: true
-            title: Exclude Aggregate
+          title: Dim
+        description: Dimension filter column:value, repeatable (e.g. perf_status:2)
+      - name: exclude_aggregate
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: true
+          title: Exclude Aggregate
       responses:
         '200':
           description: Successful Response
@@ -1180,11 +1180,11 @@ paths:
             application/problem+json:
               schema: *id001
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/datasets/{file_id}/scatter:
     get:
       tags:
-        - processing
+      - processing
       summary: One value per bank for two (item, period) choices
       description: 'Pairs the two values by bank (LEI). Use two items in one period
         to relate indicators, or one item in two periods to see change.
@@ -1193,76 +1193,76 @@ paths:
         sample is returned and `sampled` is true.'
       operationId: scatter_dataset
       parameters:
-        - name: file_id
-          in: path
-          required: true
-          schema:
-            type: integer
-            title: File Id
-        - name: x_item
-          in: query
-          required: true
-          schema:
-            type: string
-            title: X Item
-        - name: y_item
-          in: query
-          required: true
-          schema:
-            type: string
-            title: Y Item
-        - name: x_period
-          in: query
-          required: true
-          schema:
-            type: string
-            pattern: ^[0-9]{6}$
-            title: X Period
-        - name: y_period
-          in: query
-          required: true
-          schema:
-            type: string
-            pattern: ^[0-9]{6}$
-            title: Y Period
-        - name: agg
-          in: query
-          required: false
-          schema:
-            type: string
-            pattern: ^(single|sum|mean|min|max)$
-            description: How to combine several rows of a bank (single refuses them)
-            default: single
-            title: Agg
+      - name: file_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: File Id
+      - name: x_item
+        in: query
+        required: true
+        schema:
+          type: string
+          title: X Item
+      - name: y_item
+        in: query
+        required: true
+        schema:
+          type: string
+          title: Y Item
+      - name: x_period
+        in: query
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9]{6}$
+          title: X Period
+      - name: y_period
+        in: query
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9]{6}$
+          title: Y Period
+      - name: agg
+        in: query
+        required: false
+        schema:
+          type: string
+          pattern: ^(single|sum|mean|min|max)$
           description: How to combine several rows of a bank (single refuses them)
-        - name: dim
-          in: query
-          required: false
-          schema:
-            anyOf:
-              - type: array
-                items:
-                  type: string
-              - type: 'null'
-            description: Dimension filter column:value, repeatable (e.g. perf_status:2)
-            title: Dim
+          default: single
+          title: Agg
+        description: How to combine several rows of a bank (single refuses them)
+      - name: dim
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: array
+            items:
+              type: string
+          - type: 'null'
           description: Dimension filter column:value, repeatable (e.g. perf_status:2)
-        - name: max_points
-          in: query
-          required: false
-          schema:
-            type: integer
-            maximum: 5000
-            minimum: 10
-            default: 2000
-            title: Max Points
-        - name: exclude_aggregate
-          in: query
-          required: false
-          schema:
-            type: boolean
-            default: true
-            title: Exclude Aggregate
+          title: Dim
+        description: Dimension filter column:value, repeatable (e.g. perf_status:2)
+      - name: max_points
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 5000
+          minimum: 10
+          default: 2000
+          title: Max Points
+      - name: exclude_aggregate
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: true
+          title: Exclude Aggregate
       responses:
         '200':
           description: Successful Response
@@ -1286,23 +1286,23 @@ paths:
             application/problem+json:
               schema: *id001
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/imports/{import_id}/validation:
     post:
       tags:
-        - processing
+      - processing
       summary: Queue the validation of a staged import
       description: Runs the rule catalogue (see /api/processing/config) in the worker.
         Poll `GET` of the same path. Idempotent while a run is waiting or running.
         Admin only.
       operationId: queue_validation
       parameters:
-        - name: import_id
-          in: path
-          required: true
-          schema:
-            type: integer
-            title: Import Id
+      - name: import_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Import Id
       responses:
         '202':
           description: Successful Response
@@ -1336,10 +1336,10 @@ paths:
             application/problem+json:
               schema: *id001
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
     get:
       tags:
-        - processing
+      - processing
       summary: State and latest report of the validation
       description: '`job` is the latest validation job (null if never queued), `report`
         the latest finished report (null until one exists).
@@ -1347,12 +1347,12 @@ paths:
         A report without errors moves the import to `validated`.'
       operationId: get_validation
       parameters:
-        - name: import_id
-          in: path
-          required: true
-          schema:
-            type: integer
-            title: Import Id
+      - name: import_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Import Id
       responses:
         '200':
           description: Successful Response
@@ -1371,11 +1371,11 @@ paths:
             application/problem+json:
               schema: *id001
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/public/periods:
     get:
       tags:
-        - public-analysis
+      - public-analysis
       summary: List active public periods
       operationId: list_public_analysis_periods
       responses:
@@ -1389,54 +1389,54 @@ paths:
                 type: array
                 title: Response List Public Analysis Periods
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/public/versions/{version_id}/datasets/{dataset}/preview:
     get:
       tags:
-        - public-analysis
+      - public-analysis
       summary: Preview promoted public data
       operationId: preview_public_analysis
       parameters:
-        - name: version_id
-          in: path
-          required: true
-          schema:
-            type: integer
-            title: Version Id
-        - name: dataset
-          in: path
-          required: true
-          schema:
-            enum:
-              - oth
-              - cre
-              - mrk
-              - sov
-              - tr_oth
-              - tr_cre
-              - tr_mrk
-              - tr_sov
-            type: string
-            description: Public dataset or tr_ alias
-            title: Dataset
+      - name: version_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Version Id
+      - name: dataset
+        in: path
+        required: true
+        schema:
+          enum:
+          - oth
+          - cre
+          - mrk
+          - sov
+          - tr_oth
+          - tr_cre
+          - tr_mrk
+          - tr_sov
+          type: string
           description: Public dataset or tr_ alias
-        - name: page
-          in: query
-          required: false
-          schema:
-            type: integer
-            minimum: 1
-            default: 1
-            title: Page
-        - name: page_size
-          in: query
-          required: false
-          schema:
-            type: integer
-            maximum: 1000
-            minimum: 1
-            default: 50
-            title: Page Size
+          title: Dataset
+        description: Public dataset or tr_ alias
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+          title: Page
+      - name: page_size
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 1000
+          minimum: 1
+          default: 50
+          title: Page Size
       responses:
         '200':
           description: Successful Response
@@ -1455,37 +1455,37 @@ paths:
             application/problem+json:
               schema: *id001
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/public/versions/{version_id}/datasets/{dataset}/profile:
     get:
       tags:
-        - public-analysis
+      - public-analysis
       summary: Profile promoted public data
       operationId: profile_public_analysis
       parameters:
-        - name: version_id
-          in: path
-          required: true
-          schema:
-            type: integer
-            title: Version Id
-        - name: dataset
-          in: path
-          required: true
-          schema:
-            enum:
-              - oth
-              - cre
-              - mrk
-              - sov
-              - tr_oth
-              - tr_cre
-              - tr_mrk
-              - tr_sov
-            type: string
-            description: Public dataset or tr_ alias
-            title: Dataset
+      - name: version_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Version Id
+      - name: dataset
+        in: path
+        required: true
+        schema:
+          enum:
+          - oth
+          - cre
+          - mrk
+          - sov
+          - tr_oth
+          - tr_cre
+          - tr_mrk
+          - tr_sov
+          type: string
           description: Public dataset or tr_ alias
+          title: Dataset
+        description: Public dataset or tr_ alias
       responses:
         '200':
           description: Successful Response
@@ -1504,64 +1504,64 @@ paths:
             application/problem+json:
               schema: *id001
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/public/versions/{version_id}/datasets/{dataset}/histogram:
     get:
       tags:
-        - public-analysis
+      - public-analysis
       summary: Histogram data for a public item
       operationId: histogram_public_analysis
       parameters:
-        - name: version_id
-          in: path
-          required: true
-          schema:
-            type: integer
-            title: Version Id
-        - name: dataset
-          in: path
-          required: true
-          schema:
-            enum:
-              - oth
-              - cre
-              - mrk
-              - sov
-              - tr_oth
-              - tr_cre
-              - tr_mrk
-              - tr_sov
-            type: string
-            description: Public dataset or tr_ alias
-            title: Dataset
+      - name: version_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Version Id
+      - name: dataset
+        in: path
+        required: true
+        schema:
+          enum:
+          - oth
+          - cre
+          - mrk
+          - sov
+          - tr_oth
+          - tr_cre
+          - tr_mrk
+          - tr_sov
+          type: string
           description: Public dataset or tr_ alias
-        - name: item
-          in: query
-          required: true
-          schema:
-            type: string
-            description: Indicator code
-            title: Item
+          title: Dataset
+        description: Public dataset or tr_ alias
+      - name: item
+        in: query
+        required: true
+        schema:
+          type: string
           description: Indicator code
-        - name: period
-          in: query
-          required: true
-          schema:
-            type: string
-            description: YYYYMM period
-            title: Period
+          title: Item
+        description: Indicator code
+      - name: period
+        in: query
+        required: true
+        schema:
+          type: string
           description: YYYYMM period
-        - name: bins
-          in: query
-          required: false
-          schema:
-            type: integer
-            maximum: 200
-            minimum: 1
-            description: Number of histogram bins
-            default: 20
-            title: Bins
+          title: Period
+        description: YYYYMM period
+      - name: bins
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 200
+          minimum: 1
           description: Number of histogram bins
+          default: 20
+          title: Bins
+        description: Number of histogram bins
       responses:
         '200':
           description: Successful Response
@@ -1580,68 +1580,68 @@ paths:
             application/problem+json:
               schema: *id001
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/public/versions/{version_id}/datasets/{dataset}/aggregate:
     get:
       tags:
-        - public-analysis
+      - public-analysis
       summary: Calculate a backend public aggregation
       operationId: aggregate_public_analysis
       parameters:
-        - name: version_id
-          in: path
-          required: true
-          schema:
-            type: integer
-            title: Version Id
-        - name: dataset
-          in: path
-          required: true
-          schema:
-            enum:
-              - oth
-              - cre
-              - mrk
-              - sov
-              - tr_oth
-              - tr_cre
-              - tr_mrk
-              - tr_sov
-            type: string
-            description: Public dataset or tr_ alias
-            title: Dataset
+      - name: version_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Version Id
+      - name: dataset
+        in: path
+        required: true
+        schema:
+          enum:
+          - oth
+          - cre
+          - mrk
+          - sov
+          - tr_oth
+          - tr_cre
+          - tr_mrk
+          - tr_sov
+          type: string
           description: Public dataset or tr_ alias
-        - name: item
-          in: query
-          required: true
-          schema:
-            type: string
-            description: Indicator code
-            title: Item
+          title: Dataset
+        description: Public dataset or tr_ alias
+      - name: item
+        in: query
+        required: true
+        schema:
+          type: string
           description: Indicator code
-        - name: period
-          in: query
-          required: true
-          schema:
-            type: string
-            description: YYYYMM period
-            title: Period
+          title: Item
+        description: Indicator code
+      - name: period
+        in: query
+        required: true
+        schema:
+          type: string
           description: YYYYMM period
-        - name: function
-          in: query
-          required: false
-          schema:
-            enum:
-              - sum
-              - avg
-              - min
-              - max
-              - count
-            type: string
-            description: Aggregation function
-            default: sum
-            title: Function
+          title: Period
+        description: YYYYMM period
+      - name: function
+        in: query
+        required: false
+        schema:
+          enum:
+          - sum
+          - avg
+          - min
+          - max
+          - count
+          type: string
           description: Aggregation function
+          default: sum
+          title: Function
+        description: Aggregation function
       responses:
         '200':
           description: Successful Response
@@ -1660,61 +1660,61 @@ paths:
             application/problem+json:
               schema: *id001
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/public/versions/{version_id}/datasets/{dataset}/scatter:
     get:
       tags:
-        - public-analysis
+      - public-analysis
       summary: Scatter plot points for two public items
       operationId: scatter_public_analysis
       parameters:
-        - name: version_id
-          in: path
-          required: true
-          schema:
-            type: integer
-            title: Version Id
-        - name: dataset
-          in: path
-          required: true
-          schema:
-            enum:
-              - oth
-              - cre
-              - mrk
-              - sov
-              - tr_oth
-              - tr_cre
-              - tr_mrk
-              - tr_sov
-            type: string
-            description: Public dataset or tr_ alias
-            title: Dataset
+      - name: version_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Version Id
+      - name: dataset
+        in: path
+        required: true
+        schema:
+          enum:
+          - oth
+          - cre
+          - mrk
+          - sov
+          - tr_oth
+          - tr_cre
+          - tr_mrk
+          - tr_sov
+          type: string
           description: Public dataset or tr_ alias
-        - name: item_x
-          in: query
-          required: true
-          schema:
-            type: string
-            description: Indicator code for the x axis
-            title: Item X
+          title: Dataset
+        description: Public dataset or tr_ alias
+      - name: item_x
+        in: query
+        required: true
+        schema:
+          type: string
           description: Indicator code for the x axis
-        - name: item_y
-          in: query
-          required: true
-          schema:
-            type: string
-            description: Indicator code for the y axis
-            title: Item Y
+          title: Item X
+        description: Indicator code for the x axis
+      - name: item_y
+        in: query
+        required: true
+        schema:
+          type: string
           description: Indicator code for the y axis
-        - name: period
-          in: query
-          required: true
-          schema:
-            type: string
-            description: YYYYMM period
-            title: Period
+          title: Item Y
+        description: Indicator code for the y axis
+      - name: period
+        in: query
+        required: true
+        schema:
+          type: string
           description: YYYYMM period
+          title: Period
+        description: YYYYMM period
       responses:
         '200':
           description: Successful Response
@@ -1733,11 +1733,11 @@ paths:
             application/problem+json:
               schema: *id001
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/public/report-types:
     get:
       tags:
-        - public-analysis
+      - public-analysis
       summary: List report types and datasets
       operationId: list_report_types
       responses:
@@ -1756,20 +1756,20 @@ paths:
             application/problem+json:
               schema: *id001
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/public/report-types/{report_type}/years:
     get:
       tags:
-        - public-analysis
+      - public-analysis
       summary: List years for a report type
       operationId: list_report_type_years
       parameters:
-        - name: report_type
-          in: path
-          required: true
-          schema:
-            type: string
-            title: Report Type
+      - name: report_type
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Report Type
       responses:
         '200':
           description: Successful Response
@@ -1786,28 +1786,28 @@ paths:
             application/problem+json:
               schema: *id001
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/public/report-types/{report_type}/years/{year}/quarters:
     get:
       tags:
-        - public-analysis
+      - public-analysis
       summary: List quarters for a report type
       operationId: list_report_type_quarters
       parameters:
-        - name: report_type
-          in: path
-          required: true
-          schema:
-            type: string
-            title: Report Type
-        - name: year
-          in: path
-          required: true
-          schema:
-            type: integer
-            maximum: 2100
-            minimum: 2000
-            title: Year
+      - name: report_type
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Report Type
+      - name: year
+        in: path
+        required: true
+        schema:
+          type: integer
+          maximum: 2100
+          minimum: 2000
+          title: Year
       responses:
         '200':
           description: Successful Response
@@ -1824,47 +1824,47 @@ paths:
             application/problem+json:
               schema: *id001
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/public/banks:
     get:
       tags:
-        - public-analysis
+      - public-analysis
       summary: List banks and panel coverage
       operationId: list_banks
       parameters:
-        - name: page
-          in: query
-          required: false
-          schema:
-            type: integer
-            minimum: 1
-            default: 1
-            title: Page
-        - name: page_size
-          in: query
-          required: false
-          schema:
-            type: integer
-            maximum: 1000
-            minimum: 1
-            default: 50
-            title: Page Size
-        - name: country
-          in: query
-          required: false
-          schema:
-            anyOf:
-              - type: string
-              - type: 'null'
-            title: Country
-        - name: search
-          in: query
-          required: false
-          schema:
-            anyOf:
-              - type: string
-              - type: 'null'
-            title: Search
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+          title: Page
+      - name: page_size
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 1000
+          minimum: 1
+          default: 50
+          title: Page Size
+      - name: country
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Country
+      - name: search
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Search
       responses:
         '200':
           description: Successful Response
@@ -1878,20 +1878,20 @@ paths:
             application/problem+json:
               schema: *id001
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/public/banks/{bank_id}/panel:
     get:
       tags:
-        - public-analysis
+      - public-analysis
       summary: Get all panel periods for a bank
       operationId: get_bank_panel
       parameters:
-        - name: bank_id
-          in: path
-          required: true
-          schema:
-            type: integer
-            title: Bank Id
+      - name: bank_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Bank Id
       responses:
         '200':
           description: Successful Response
@@ -1910,35 +1910,35 @@ paths:
             application/problem+json:
               schema: *id001
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/public/panel/cross-section:
     get:
       tags:
-        - public-analysis
+      - public-analysis
       summary: Get a panel feature cross-section
       operationId: get_panel_cross_section
       parameters:
-        - name: period
-          in: query
-          required: true
-          schema:
-            type: string
-            minLength: 6
-            maxLength: 6
-            title: Period
-        - name: feature
-          in: query
-          required: true
-          schema:
-            type: string
-            title: Feature
-        - name: exclude_specialist
-          in: query
-          required: false
-          schema:
-            type: boolean
-            default: false
-            title: Exclude Specialist
+      - name: period
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 6
+          maxLength: 6
+          title: Period
+      - name: feature
+        in: query
+        required: true
+        schema:
+          type: string
+          title: Feature
+      - name: exclude_specialist
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+          title: Exclude Specialist
       responses:
         '200':
           description: Successful Response
@@ -1957,11 +1957,11 @@ paths:
             application/problem+json:
               schema: *id001
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/public/panel/features:
     get:
       tags:
-        - public-analysis
+      - public-analysis
       summary: Describe panel features and flags
       operationId: list_panel_features
       responses:
@@ -1972,27 +1972,27 @@ paths:
               schema:
                 $ref: '#/components/schemas/PanelFeatures'
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/public/indicators/{indicator_id}/series:
     get:
       tags:
-        - public-analysis
+      - public-analysis
       summary: Get a bank indicator series
       operationId: get_indicator_series
       parameters:
-        - name: indicator_id
-          in: path
-          required: true
-          schema:
-            type: integer
-            title: Indicator Id
-        - name: bank_id
-          in: query
-          required: true
-          schema:
-            type: integer
-            minimum: 1
-            title: Bank Id
+      - name: indicator_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Indicator Id
+      - name: bank_id
+        in: query
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          title: Bank Id
       responses:
         '200':
           description: Successful Response
@@ -2011,11 +2011,11 @@ paths:
             application/problem+json:
               schema: *id001
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/public/alerts/profiles:
     get:
       tags:
-        - public-analysis
+      - public-analysis
       summary: List evaluated alert profiles
       operationId: list_alert_profiles
       responses:
@@ -2029,24 +2029,24 @@ paths:
                 type: array
                 title: Response List Alert Profiles
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/public/alerts/summary:
     get:
       tags:
-        - public-analysis
+      - public-analysis
       summary: Summarize alerts by period
       operationId: summarize_alerts
       parameters:
-        - name: profile
-          in: query
-          required: false
-          schema:
-            anyOf:
-              - type: string
-              - type: 'null'
-            description: Profile name, full SHA, or unique SHA prefix (8+ characters)
-            title: Profile
+      - name: profile
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
           description: Profile name, full SHA, or unique SHA prefix (8+ characters)
+          title: Profile
+        description: Profile name, full SHA, or unique SHA prefix (8+ characters)
       responses:
         '200':
           description: Successful Response
@@ -2065,64 +2065,64 @@ paths:
             application/problem+json:
               schema: *id001
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/public/alerts:
     get:
       tags:
-        - public-analysis
+      - public-analysis
       summary: List alerts for a period
       operationId: list_alerts
       parameters:
-        - name: period
-          in: query
-          required: true
-          schema:
-            type: string
-            minLength: 6
-            maxLength: 6
-            title: Period
-        - name: profile
-          in: query
-          required: false
-          schema:
-            anyOf:
-              - type: string
-              - type: 'null'
-            description: Profile name, full SHA, or unique SHA prefix (8+ characters)
-            title: Profile
+      - name: period
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 6
+          maxLength: 6
+          title: Period
+      - name: profile
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
           description: Profile name, full SHA, or unique SHA prefix (8+ characters)
-        - name: level
-          in: query
-          required: false
-          schema:
-            anyOf:
-              - type: string
-              - type: 'null'
-            title: Level
-        - name: exclude_specialist
-          in: query
-          required: false
-          schema:
-            type: boolean
-            default: true
-            title: Exclude Specialist
-        - name: page
-          in: query
-          required: false
-          schema:
-            type: integer
-            minimum: 1
-            default: 1
-            title: Page
-        - name: page_size
-          in: query
-          required: false
-          schema:
-            type: integer
-            maximum: 1000
-            minimum: 1
-            default: 50
-            title: Page Size
+          title: Profile
+        description: Profile name, full SHA, or unique SHA prefix (8+ characters)
+      - name: level
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Level
+      - name: exclude_specialist
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: true
+          title: Exclude Specialist
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+          title: Page
+      - name: page_size
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 1000
+          minimum: 1
+          default: 50
+          title: Page Size
       responses:
         '200':
           description: Successful Response
@@ -2141,31 +2141,31 @@ paths:
             application/problem+json:
               schema: *id001
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/public/banks/{bank_id}/alerts:
     get:
       tags:
-        - public-analysis
+      - public-analysis
       summary: Get a bank alert timeline
       operationId: get_bank_alerts
       parameters:
-        - name: bank_id
-          in: path
-          required: true
-          schema:
-            type: integer
-            minimum: 1
-            title: Bank Id
-        - name: profile
-          in: query
-          required: false
-          schema:
-            anyOf:
-              - type: string
-              - type: 'null'
-            description: Profile name, full SHA, or unique SHA prefix (8+ characters)
-            title: Profile
+      - name: bank_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          title: Bank Id
+      - name: profile
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
           description: Profile name, full SHA, or unique SHA prefix (8+ characters)
+          title: Profile
+        description: Profile name, full SHA, or unique SHA prefix (8+ characters)
       responses:
         '200':
           description: Successful Response
@@ -2184,31 +2184,31 @@ paths:
             application/problem+json:
               schema: *id001
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/public/alerts/{alert_id}:
     get:
       tags:
-        - public-analysis
+      - public-analysis
       summary: Get alert details
       operationId: get_alert
       parameters:
-        - name: alert_id
-          in: path
-          required: true
-          schema:
-            type: integer
-            minimum: 1
-            title: Alert Id
-        - name: profile
-          in: query
-          required: false
-          schema:
-            anyOf:
-              - type: string
-              - type: 'null'
-            description: Profile name, full SHA, or unique SHA prefix (8+ characters)
-            title: Profile
+      - name: alert_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          title: Alert Id
+      - name: profile
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
           description: Profile name, full SHA, or unique SHA prefix (8+ characters)
+          title: Profile
+        description: Profile name, full SHA, or unique SHA prefix (8+ characters)
       responses:
         '200':
           description: Successful Response
@@ -2227,11 +2227,11 @@ paths:
             application/problem+json:
               schema: *id001
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/ml/options:
     get:
       tags:
-        - ml
+      - ml
       summary: ML options
       operationId: get_ml_options
       responses:
@@ -2242,31 +2242,31 @@ paths:
               schema:
                 $ref: '#/components/schemas/MLOptions'
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/ml/datasets:
     get:
       tags:
-        - ml
+      - ml
       summary: List ML datasets
       operationId: list_ml_datasets
       parameters:
-        - name: page
-          in: query
-          required: false
-          schema:
-            type: integer
-            minimum: 1
-            default: 1
-            title: Page
-        - name: page_size
-          in: query
-          required: false
-          schema:
-            type: integer
-            maximum: 200
-            minimum: 1
-            default: 50
-            title: Page Size
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+          title: Page
+      - name: page_size
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 200
+          minimum: 1
+          default: 50
+          title: Page Size
       responses:
         '200':
           description: Successful Response
@@ -2280,10 +2280,10 @@ paths:
             application/problem+json:
               schema: *id001
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
     post:
       tags:
-        - ml
+      - ml
       summary: Create ML dataset
       operationId: create_ml_dataset
       requestBody:
@@ -2314,20 +2314,20 @@ paths:
             application/problem+json:
               schema: *id001
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/ml/datasets/{dataset_id}:
     get:
       tags:
-        - ml
+      - ml
       summary: Get ML dataset
       operationId: get_ml_dataset
       parameters:
-        - name: dataset_id
-          in: path
-          required: true
-          schema:
-            type: integer
-            title: Dataset Id
+      - name: dataset_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Dataset Id
       responses:
         '200':
           description: Successful Response
@@ -2346,31 +2346,31 @@ paths:
             application/problem+json:
               schema: *id001
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/ml/experiments:
     get:
       tags:
-        - ml
+      - ml
       summary: List ML experiments
       operationId: list_ml_experiments
       parameters:
-        - name: page
-          in: query
-          required: false
-          schema:
-            type: integer
-            minimum: 1
-            default: 1
-            title: Page
-        - name: page_size
-          in: query
-          required: false
-          schema:
-            type: integer
-            maximum: 200
-            minimum: 1
-            default: 50
-            title: Page Size
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+          title: Page
+      - name: page_size
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 200
+          minimum: 1
+          default: 50
+          title: Page Size
       responses:
         '200':
           description: Successful Response
@@ -2384,10 +2384,10 @@ paths:
             application/problem+json:
               schema: *id001
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
     post:
       tags:
-        - ml
+      - ml
       summary: Create ML experiment
       description: 'Enqueues the training job (one at a time; 409 `training-in-progress`
         otherwise). The model it produces is a candidate,
@@ -2427,20 +2427,20 @@ paths:
             application/problem+json:
               schema: *id001
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/ml/experiments/{experiment_id}:
     get:
       tags:
-        - ml
+      - ml
       summary: Get ML experiment
       operationId: get_ml_experiment
       parameters:
-        - name: experiment_id
-          in: path
-          required: true
-          schema:
-            type: integer
-            title: Experiment Id
+      - name: experiment_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Experiment Id
       responses:
         '200':
           description: Successful Response
@@ -2459,20 +2459,20 @@ paths:
             application/problem+json:
               schema: *id001
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/ml/experiments/{experiment_id}/cancel:
     post:
       tags:
-        - ml
+      - ml
       summary: Cancel ML experiment
       operationId: cancel_ml_experiment
       parameters:
-        - name: experiment_id
-          in: path
-          required: true
-          schema:
-            type: integer
-            title: Experiment Id
+      - name: experiment_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Experiment Id
       responses:
         '200':
           description: Successful Response
@@ -2505,39 +2505,39 @@ paths:
             application/problem+json:
               schema: *id001
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/ml/models:
     get:
       tags:
-        - ml
+      - ml
       summary: List ML models
       operationId: list_ml_models
       parameters:
-        - name: page
-          in: query
-          required: false
-          schema:
-            type: integer
-            minimum: 1
-            default: 1
-            title: Page
-        - name: page_size
-          in: query
-          required: false
-          schema:
-            type: integer
-            maximum: 200
-            minimum: 1
-            default: 50
-            title: Page Size
-        - name: status
-          in: query
-          required: false
-          schema:
-            anyOf:
-              - type: string
-              - type: 'null'
-            title: Status
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+          title: Page
+      - name: page_size
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 200
+          minimum: 1
+          default: 50
+          title: Page Size
+      - name: status
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Status
       responses:
         '200':
           description: Successful Response
@@ -2551,11 +2551,11 @@ paths:
             application/problem+json:
               schema: *id001
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/ml/models/compare:
     post:
       tags:
-        - ml
+      - ml
       summary: Compare ML models
       operationId: compare_ml_models
       requestBody:
@@ -2576,20 +2576,20 @@ paths:
             application/problem+json:
               schema: *id001
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/ml/models/{model_id}:
     get:
       tags:
-        - ml
+      - ml
       summary: Get ML model
       operationId: get_ml_model
       parameters:
-        - name: model_id
-          in: path
-          required: true
-          schema:
-            type: integer
-            title: Model Id
+      - name: model_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Model Id
       responses:
         '200':
           description: Successful Response
@@ -2608,21 +2608,21 @@ paths:
             application/problem+json:
               schema: *id001
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
     delete:
       tags:
-        - ml
+      - ml
       summary: Delete ML model
       description: Admin only; the exact model name is the confirmation; protected
         and champion models are refused; audited.
       operationId: delete_ml_model
       parameters:
-        - name: model_id
-          in: path
-          required: true
-          schema:
-            type: integer
-            title: Model Id
+      - name: model_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Model Id
       requestBody:
         required: true
         content:
@@ -2661,20 +2661,20 @@ paths:
             application/problem+json:
               schema: *id001
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/ml/models/{model_id}/champion:
     post:
       tags:
-        - ml
+      - ml
       summary: Promote ML champion
       operationId: promote_ml_model
       parameters:
-        - name: model_id
-          in: path
-          required: true
-          schema:
-            type: integer
-            title: Model Id
+      - name: model_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Model Id
       responses:
         '200':
           description: Successful Response
@@ -2707,28 +2707,28 @@ paths:
             application/problem+json:
               schema: *id001
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/ml/models/{model_id}/archive:
     post:
       tags:
-        - ml
+      - ml
       summary: Archive ML model
       operationId: archive_ml_model
       parameters:
-        - name: model_id
-          in: path
-          required: true
-          schema:
-            type: integer
-            title: Model Id
-        - name: confirm
-          in: query
-          required: true
-          schema:
-            type: integer
-            description: 'Must equal the model id: exact confirmation'
-            title: Confirm
+      - name: model_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Model Id
+      - name: confirm
+        in: query
+        required: true
+        schema:
+          type: integer
           description: 'Must equal the model id: exact confirmation'
+          title: Confirm
+        description: 'Must equal the model id: exact confirmation'
       responses:
         '200':
           description: Successful Response
@@ -2761,46 +2761,46 @@ paths:
             application/problem+json:
               schema: *id001
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/ml/predictions:
     get:
       tags:
-        - ml
+      - ml
       summary: List ML predictions
       operationId: list_ml_predictions
       parameters:
-        - name: page
-          in: query
-          required: false
-          schema:
-            type: integer
-            minimum: 1
-            default: 1
-            title: Page
-        - name: page_size
-          in: query
-          required: false
-          schema:
-            type: integer
-            maximum: 200
-            minimum: 1
-            default: 50
-            title: Page Size
-        - name: champion_only
-          in: query
-          required: false
-          schema:
-            type: boolean
-            default: true
-            title: Champion Only
-        - name: threshold_setting
-          in: query
-          required: false
-          schema:
-            anyOf:
-              - type: string
-              - type: 'null'
-            title: Threshold Setting
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+          title: Page
+      - name: page_size
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 200
+          minimum: 1
+          default: 50
+          title: Page Size
+      - name: champion_only
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: true
+          title: Champion Only
+      - name: threshold_setting
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Threshold Setting
       responses:
         '200':
           description: Successful Response
@@ -2814,11 +2814,116 @@ paths:
             application/problem+json:
               schema: *id001
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
+  /api/ml/banks/{bank_id}/scores:
+    get:
+      tags:
+      - ml
+      summary: ML scores of one bank
+      description: 'Read only. One entry per champion and evaluation model: score,
+        rank among the banks scored by that model in the period, alerts per
+
+        threshold setting and the stored top-5 contributions. `no_score_reason` explains
+        a bank without a score.'
+      operationId: get_ml_bank_scores
+      parameters:
+      - name: bank_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Bank Id
+      - name: period
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            pattern: ^\d{4}-(0[1-9]|1[0-2])$
+          - type: 'null'
+          description: 'YYYY-MM; default: the latest period in which the bank has
+            a score (else the latest scored period)'
+          title: Period
+        description: 'YYYY-MM; default: the latest period in which the bank has a
+          score (else the latest scored period)'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BankScores'
+        '401':
+          description: Error
+          content:
+            application/problem+json:
+              schema: *id001
+        '404':
+          description: Not found
+          content:
+            application/problem+json:
+              schema: *id001
+        '422':
+          description: Invalid request or parameter
+          content:
+            application/problem+json:
+              schema: *id001
+      security:
+      - HTTPBearer: []
+  /api/ml/banks/{bank_id}/history:
+    get:
+      tags:
+      - ml
+      summary: ML score history of one bank
+      description: Read only. Score, rank, n_scored and alert per threshold setting
+        for every scored period of the bank (oldest first).
+      operationId: get_ml_bank_history
+      parameters:
+      - name: bank_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Bank Id
+      - name: model_id
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+            minimum: 1
+          - type: 'null'
+          description: 'default: the champion'
+          title: Model Id
+        description: 'default: the champion'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BankHistory'
+        '401':
+          description: Error
+          content:
+            application/problem+json:
+              schema: *id001
+        '404':
+          description: Not found
+          content:
+            application/problem+json:
+              schema: *id001
+        '422':
+          description: Invalid request or parameter
+          content:
+            application/problem+json:
+              schema: *id001
+      security:
+      - HTTPBearer: []
   /api/bnm/banks:
     get:
       tags:
-        - bnm
+      - bnm
       summary: List the BNM banks and the sector benchmark
       operationId: list_bnm_banks
       responses:
@@ -2834,34 +2939,34 @@ paths:
             application/problem+json:
               schema: *id001
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/bnm/status:
     get:
       tags:
-        - bnm
+      - bnm
       summary: Status of every bank in a quarter
       operationId: get_bnm_status
       parameters:
-        - name: profile
-          in: query
-          required: false
-          schema:
-            type: string
-            description: legal (BNM regulatory) or npl_eba (sensitivity, non-regulatory)
-            default: legal
-            title: Profile
+      - name: profile
+        in: query
+        required: false
+        schema:
+          type: string
           description: legal (BNM regulatory) or npl_eba (sensitivity, non-regulatory)
-        - name: period
-          in: query
-          required: false
-          schema:
-            anyOf:
-              - type: string
-                pattern: ^\d{4}Q[1-4]$
-              - type: 'null'
-            description: 'Quarter YYYYQn; default: the latest quarter'
-            title: Period
+          default: legal
+          title: Profile
+        description: legal (BNM regulatory) or npl_eba (sensitivity, non-regulatory)
+      - name: period
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            pattern: ^\d{4}Q[1-4]$
+          - type: 'null'
           description: 'Quarter YYYYQn; default: the latest quarter'
+          title: Period
+        description: 'Quarter YYYYQn; default: the latest quarter'
       responses:
         '200':
           description: Successful Response
@@ -2885,20 +2990,20 @@ paths:
             application/problem+json:
               schema: *id001
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/bnm/banks/{bank_id}/series:
     get:
       tags:
-        - bnm
+      - bnm
       summary: Indicators and status per quarter of one bank
       operationId: get_bnm_bank_series
       parameters:
-        - name: bank_id
-          in: path
-          required: true
-          schema:
-            type: string
-            title: Bank Id
+      - name: bank_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Bank Id
       responses:
         '200':
           description: Successful Response
@@ -2922,29 +3027,29 @@ paths:
             application/problem+json:
               schema: *id001
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
   /api/bnm/banks/{bank_id}/quarters/{period}:
     get:
       tags:
-        - bnm
+      - bnm
       summary: Rules and descriptive checks behind one bank-quarter
       operationId: get_bnm_bank_quarter
       parameters:
-        - name: bank_id
-          in: path
-          required: true
-          schema:
-            type: string
-            title: Bank Id
-        - name: period
-          in: path
-          required: true
-          schema:
-            type: string
-            pattern: ^\d{4}Q[1-4]$
-            description: Quarter, e.g. 2015Q1
-            title: Period
+      - name: bank_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Bank Id
+      - name: period
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^\d{4}Q[1-4]$
           description: Quarter, e.g. 2015Q1
+          title: Period
+        description: Quarter, e.g. 2015Q1
       responses:
         '200':
           description: Successful Response
@@ -2968,7 +3073,7 @@ paths:
             application/problem+json:
               schema: *id001
       security:
-        - HTTPBearer: []
+      - HTTPBearer: []
 components:
   schemas:
     AccessToken:
@@ -2987,9 +3092,9 @@ components:
           $ref: '#/components/schemas/UserOut'
       type: object
       required:
-        - access_token
-        - expires_in
-        - user
+      - access_token
+      - expires_in
+      - user
       title: AccessToken
       description: 'Answer of POST /api/auth/token: only the short-lived access token
         (send it as `Authorization: Bearer`); log in again when it expires.'
@@ -3012,18 +3117,18 @@ components:
           title: Function
         value:
           anyOf:
-            - type: number
-            - type: integer
-            - type: 'null'
+          - type: number
+          - type: integer
+          - type: 'null'
           title: Value
       type: object
       required:
-        - version_id
-        - dataset
-        - item
-        - period
-        - function
-        - value
+      - version_id
+      - dataset
+      - item
+      - period
+      - function
+      - value
       title: Aggregate
     AlertDetail:
       properties:
@@ -3044,19 +3149,19 @@ components:
           title: Level
         score:
           anyOf:
-            - type: number
-            - type: 'null'
+          - type: number
+          - type: 'null'
           title: Score
         reason:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Reason
         family_scores:
           anyOf:
-            - additionalProperties: true
-              type: object
-            - type: 'null'
+          - additionalProperties: true
+            type: object
+          - type: 'null'
           title: Family Scores
         rules:
           items:
@@ -3069,26 +3174,26 @@ components:
           title: Profile Name
         profile_version:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Profile Version
         profile_sha256:
           type: string
           title: Profile Sha256
       type: object
       required:
-        - alert_id
-        - bank_id
-        - version_id
-        - period
-        - level
-        - score
-        - reason
-        - family_scores
-        - rules
-        - profile_name
-        - profile_version
-        - profile_sha256
+      - alert_id
+      - bank_id
+      - version_id
+      - period
+      - level
+      - score
+      - reason
+      - family_scores
+      - rules
+      - profile_name
+      - profile_version
+      - profile_sha256
       title: AlertDetail
     AlertListItem:
       properties:
@@ -3103,8 +3208,8 @@ components:
           title: Lei
         bank_name:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Bank Name
         period:
           type: string
@@ -3114,25 +3219,25 @@ components:
           title: Level
         reason:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Reason
         family_scores:
           anyOf:
-            - additionalProperties: true
-              type: object
-            - type: 'null'
+          - additionalProperties: true
+            type: object
+          - type: 'null'
           title: Family Scores
       type: object
       required:
-        - alert_id
-        - bank_id
-        - lei
-        - bank_name
-        - period
-        - level
-        - reason
-        - family_scores
+      - alert_id
+      - bank_id
+      - lei
+      - bank_name
+      - period
+      - level
+      - reason
+      - family_scores
       title: AlertListItem
     AlertListResponse:
       properties:
@@ -3152,10 +3257,10 @@ components:
           title: Page Size
       type: object
       required:
-        - rows
-        - total
-        - page
-        - page_size
+      - rows
+      - total
+      - page
+      - page_size
       title: AlertListResponse
     AlertProfile:
       properties:
@@ -3164,16 +3269,16 @@ components:
           title: Profile Name
         version:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Version
         sha:
           type: string
           title: Sha
         frozen:
           anyOf:
-            - type: boolean
-            - type: 'null'
+          - type: boolean
+          - type: 'null'
           title: Frozen
         created_at:
           type: string
@@ -3188,14 +3293,47 @@ components:
           title: Families
       type: object
       required:
-        - profile_name
-        - version
-        - sha
-        - frozen
-        - created_at
-        - rule_count
-        - families
+      - profile_name
+      - version
+      - sha
+      - frozen
+      - created_at
+      - rule_count
+      - families
       title: AlertProfile
+    AlertSetting:
+      properties:
+        setting:
+          type: string
+          title: Setting
+          description: Threshold setting name, e.g. `top_10pct_per_period`, `operating_point_validation_f2`,
+            `r0_breach`
+        alert:
+          type: boolean
+          title: Alert
+        threshold:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Threshold
+          description: Probability threshold of a fixed-threshold setting, else null
+        top_share:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Top Share
+          description: Share of the scored banks flagged per period for a top-share
+            setting, else null
+        note:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Note
+      type: object
+      required:
+      - setting
+      - alert
+      title: AlertSetting
     AlertSummary:
       properties:
         period:
@@ -3213,9 +3351,9 @@ components:
           title: Shares
       type: object
       required:
-        - period
-        - counts
-        - shares
+      - period
+      - counts
+      - shares
       title: AlertSummary
     AlertSummaryResponse:
       properties:
@@ -3232,9 +3370,9 @@ components:
           title: Periods
       type: object
       required:
-        - profile_name
-        - profile_sha256
-        - periods
+      - profile_name
+      - profile_sha256
+      - periods
       title: AlertSummaryResponse
     AmountSummary:
       properties:
@@ -3246,23 +3384,23 @@ components:
           title: Non Numeric
         min:
           anyOf:
-            - type: number
-            - type: 'null'
+          - type: number
+          - type: 'null'
           title: Min
         max:
           anyOf:
-            - type: number
-            - type: 'null'
+          - type: number
+          - type: 'null'
           title: Max
         mean:
           anyOf:
-            - type: number
-            - type: 'null'
+          - type: number
+          - type: 'null'
           title: Mean
       type: object
       required:
-        - numeric
-        - non_numeric
+      - numeric
+      - non_numeric
       title: AmountSummary
     AuditRow:
       properties:
@@ -3271,32 +3409,32 @@ components:
           title: Audit Id
         user_id:
           anyOf:
-            - type: integer
-            - type: 'null'
+          - type: integer
+          - type: 'null'
           title: User Id
         request_id:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Request Id
         action:
           type: string
           title: Action
         entity:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Entity
         entity_id:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Entity Id
         detail:
           anyOf:
-            - additionalProperties: true
-              type: object
-            - type: 'null'
+          - additionalProperties: true
+            type: object
+          - type: 'null'
           title: Detail
         outcome:
           type: string
@@ -3306,15 +3444,15 @@ components:
           title: At
       type: object
       required:
-        - audit_id
-        - user_id
-        - request_id
-        - action
-        - entity
-        - entity_id
-        - detail
-        - outcome
-        - at
+      - audit_id
+      - user_id
+      - request_id
+      - action
+      - entity
+      - entity_id
+      - detail
+      - outcome
+      - at
       title: AuditRow
     BankAlerts:
       properties:
@@ -3329,9 +3467,28 @@ components:
           title: Rows
       type: object
       required:
-        - bank_id
-        - rows
+      - bank_id
+      - rows
       title: BankAlerts
+    BankHistory:
+      properties:
+        bank_id:
+          type: integer
+          title: Bank Id
+        model:
+          $ref: '#/components/schemas/HistoryModel'
+        periods:
+          items:
+            $ref: '#/components/schemas/HistoryPeriod'
+          type: array
+          title: Periods
+          description: Every scored period of the bank, oldest first
+      type: object
+      required:
+      - bank_id
+      - model
+      - periods
+      title: BankHistory
     BankInfo:
       properties:
         id:
@@ -3351,13 +3508,13 @@ components:
           title: Last Quarter
         last_reported_quarter:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Last Reported Quarter
         licence_withdrawal:
           anyOf:
-            - $ref: '#/components/schemas/LicenceWithdrawal'
-            - type: 'null'
+          - $ref: '#/components/schemas/LicenceWithdrawal'
+          - type: 'null'
         historical_names:
           items:
             type: string
@@ -3365,14 +3522,14 @@ components:
           title: Historical Names
       type: object
       required:
-        - id
-        - name
-        - status
-        - first_quarter
-        - last_quarter
-        - last_reported_quarter
-        - licence_withdrawal
-        - historical_names
+      - id
+      - name
+      - status
+      - first_quarter
+      - last_quarter
+      - last_reported_quarter
+      - licence_withdrawal
+      - historical_names
       title: BankInfo
     BankList:
       properties:
@@ -3392,10 +3549,10 @@ components:
           title: Page Size
       type: object
       required:
-        - rows
-        - total
-        - page
-        - page_size
+      - rows
+      - total
+      - page
+      - page_size
       title: BankList
     BankRef:
       properties:
@@ -3410,10 +3567,35 @@ components:
           title: Status
       type: object
       required:
-        - id
-        - name
-        - status
+      - id
+      - name
+      - status
       title: BankRef
+    BankScores:
+      properties:
+        bank_id:
+          type: integer
+          title: Bank Id
+        period_end:
+          type: string
+          format: date
+          title: Period End
+        models:
+          items:
+            $ref: '#/components/schemas/ModelScore'
+          type: array
+          title: Models
+        no_score_reason:
+          anyOf:
+          - $ref: '#/components/schemas/NoScoreReason'
+          - type: 'null'
+          description: Set when no model has a score for this bank and period
+      type: object
+      required:
+      - bank_id
+      - period_end
+      - models
+      title: BankScores
     BankSummary:
       properties:
         bank_id:
@@ -3424,23 +3606,23 @@ components:
           title: Lei
         name:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Name
         country:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Country
         first_period:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: First Period
         last_period:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Last Period
         periods:
           type: integer
@@ -3450,14 +3632,14 @@ components:
           title: Specialist Institution
       type: object
       required:
-        - bank_id
-        - lei
-        - name
-        - country
-        - first_period
-        - last_period
-        - periods
-        - specialist_institution
+      - bank_id
+      - lei
+      - name
+      - country
+      - first_period
+      - last_period
+      - periods
+      - specialist_institution
       title: BankSummary
     BanksResponse:
       properties:
@@ -3479,11 +3661,11 @@ components:
           $ref: '#/components/schemas/Benchmark'
       type: object
       required:
-        - run
-        - source
-        - notes
-        - banks
-        - benchmark
+      - run
+      - source
+      - notes
+      - banks
+      - benchmark
       title: BanksResponse
     Benchmark:
       properties:
@@ -3495,8 +3677,8 @@ components:
           title: Role
       type: object
       required:
-        - name
-        - role
+      - name
+      - role
       title: Benchmark
     Body_compare_ml_models:
       properties:
@@ -3507,7 +3689,7 @@ components:
           title: Model Ids
       type: object
       required:
-        - model_ids
+      - model_ids
       title: Body_compare_ml_models
     Body_create_import:
       properties:
@@ -3520,37 +3702,77 @@ components:
           description: The original .csv or .xlsx files, exactly as downloaded
         edition:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Edition
           description: Optional label, e.g. 2020
       type: object
       required:
-        - files
+      - files
       title: Body_create_import
+    CiBank:
+      properties:
+        roc_auc:
+          anyOf:
+          - items:
+              type: number
+            type: array
+          - type: 'null'
+          title: Roc Auc
+        pr_auc:
+          anyOf:
+          - items:
+              type: number
+            type: array
+          - type: 'null'
+          title: Pr Auc
+        brier:
+          anyOf:
+          - items:
+              type: number
+            type: array
+          - type: 'null'
+          title: Brier
+        recall_top10:
+          anyOf:
+          - items:
+              type: number
+            type: array
+          - type: 'null'
+          title: Recall Top10
+        precision_top10:
+          anyOf:
+          - items:
+              type: number
+            type: array
+          - type: 'null'
+          title: Precision Top10
+      type: object
+      title: CiBank
+      description: Bank-cluster bootstrap 95% intervals [low, high] of the test metrics.
     ColumnInfo:
       properties:
         name:
           type: string
           title: Name
           examples:
-            - perf_status
+          - perf_status
         role:
           type: string
           title: Role
           description: key, label, measure, annotation or dimension
           examples:
-            - dimension
+          - dimension
         position:
           anyOf:
-            - type: integer
-            - type: 'null'
+          - type: integer
+          - type: 'null'
           title: Position
           description: 1-based position in the file
       type: object
       required:
-        - name
-        - role
+      - name
+      - role
       title: ColumnInfo
     ColumnProfile:
       properties:
@@ -3572,19 +3794,19 @@ components:
           title: Null Pct
         distinct:
           anyOf:
-            - type: integer
-            - type: 'null'
+          - type: integer
+          - type: 'null'
           title: Distinct
           description: null when distinct=false was requested
         min_length:
           anyOf:
-            - type: integer
-            - type: 'null'
+          - type: integer
+          - type: 'null'
           title: Min Length
         max_length:
           anyOf:
-            - type: integer
-            - type: 'null'
+          - type: integer
+          - type: 'null'
           title: Max Length
         top_values:
           items:
@@ -3594,12 +3816,45 @@ components:
           description: Most frequent values, only for columns with few distinct values
       type: object
       required:
-        - name
-        - role
-        - non_null
-        - nulls
-        - null_pct
+      - name
+      - role
+      - non_null
+      - nulls
+      - null_pct
       title: ColumnProfile
+    Contribution:
+      properties:
+        feature:
+          type: string
+          title: Feature
+          description: Stored feature name, e.g. `npl_ratio:rank` or `sovereign_hhi:raw:missing`
+        base_indicator:
+          type: string
+          title: Base Indicator
+          description: Feature name without its variant suffix (`npl_ratio`)
+        is_missing_indicator:
+          type: boolean
+          title: Is Missing Indicator
+          description: True for a `:missing` column (the model saw that the value
+            was missing)
+        value:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Value
+          description: Feature value of the bank (null when missing)
+        contribution:
+          type: number
+          title: Contribution
+          description: Signed contribution to the score (SHAP value; for the logistic
+            regression coefficient x standardised value)
+      type: object
+      required:
+      - feature
+      - base_indicator
+      - is_missing_indicator
+      - contribution
+      title: Contribution
     CrossSection:
       properties:
         period:
@@ -3616,9 +3871,9 @@ components:
           title: Values
       type: object
       required:
-        - period
-        - feature
-        - values
+      - period
+      - feature
+      - values
       title: CrossSection
     DatasetRequest:
       properties:
@@ -3639,8 +3894,8 @@ components:
       additionalProperties: false
       type: object
       required:
-        - target
-        - grid
+      - target
+      - grid
       title: DatasetRequest
     DatasetRow:
       properties:
@@ -3662,11 +3917,11 @@ components:
       additionalProperties: true
       type: object
       required:
-        - dataset_id
-        - target
-        - grid
-        - feature_set
-        - status
+      - dataset_id
+      - target
+      - grid
+      - feature_set
+      - status
       title: DatasetRow
     DatasetSummary:
       properties:
@@ -3683,7 +3938,7 @@ components:
           type: string
           title: File Type
           examples:
-            - tr_cre
+          - tr_cre
         rows:
           type: integer
           title: Rows
@@ -3700,13 +3955,13 @@ components:
           title: Periods
       type: object
       required:
-        - file_id
-        - import_id
-        - file_name
-        - file_type
-        - rows
-        - columns
-        - periods
+      - file_id
+      - import_id
+      - file_name
+      - file_type
+      - rows
+      - columns
+      - periods
       title: DatasetSummary
     DeleteRequest:
       properties:
@@ -3716,7 +3971,7 @@ components:
       additionalProperties: false
       type: object
       required:
-        - model_name
+      - model_name
       title: DeleteRequest
     DescriptiveCheck:
       properties:
@@ -3731,51 +3986,51 @@ components:
           title: Source Row
         value:
           anyOf:
-            - type: number
-            - type: 'null'
+          - type: number
+          - type: 'null'
           title: Value
         limit:
           anyOf:
-            - type: number
-            - type: 'null'
+          - type: number
+          - type: 'null'
           title: Limit
         limit_kind:
           type: string
           title: Limit Kind
         threshold_text:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Threshold Text
         breach:
           anyOf:
-            - type: boolean
-            - type: 'null'
+          - type: boolean
+          - type: 'null'
           title: Breach
         counted:
           type: boolean
           title: Counted
         note:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Note
         limit_source:
           type: string
           title: Limit Source
       type: object
       required:
-        - group
-        - indicator
-        - source_row
-        - value
-        - limit
-        - limit_kind
-        - threshold_text
-        - breach
-        - counted
-        - note
-        - limit_source
+      - group
+      - indicator
+      - source_row
+      - value
+      - limit
+      - limit_kind
+      - threshold_text
+      - breach
+      - counted
+      - note
+      - limit_source
       title: DescriptiveCheck
     DroppedStaging:
       properties:
@@ -3785,7 +4040,7 @@ components:
           description: Number of staging tables dropped
       type: object
       required:
-        - dropped
+      - dropped
       title: DroppedStaging
     ExperimentRequest:
       properties:
@@ -3809,8 +4064,8 @@ components:
           default: E2_or_E3
         tail_quantile:
           anyOf:
-            - type: number
-            - type: 'null'
+          - type: number
+          - type: 'null'
           title: Tail Quantile
         algorithms:
           items:
@@ -3840,8 +4095,8 @@ components:
       additionalProperties: false
       type: object
       required:
-        - target
-        - grid
+      - target
+      - grid
       title: ExperimentRequest
     ExperimentRow:
       properties:
@@ -3857,9 +4112,9 @@ components:
       additionalProperties: true
       type: object
       required:
-        - experiment_id
-        - dataset_id
-        - status
+      - experiment_id
+      - dataset_id
+      - status
       title: ExperimentRow
     FeatureDefinition:
       properties:
@@ -3883,12 +4138,12 @@ components:
           title: Risk Direction
       type: object
       required:
-        - name
-        - label
-        - formula
-        - unit
-        - first_period
-        - risk_direction
+      - name
+      - label
+      - formula
+      - unit
+      - first_period
+      - risk_direction
       title: FeatureDefinition
     FileModel:
       properties:
@@ -3896,7 +4151,7 @@ components:
           type: string
           title: Name
           examples:
-            - tr_cre_2.csv
+          - tr_cre_2.csv
         size_bytes:
           type: integer
           title: Size Bytes
@@ -3908,11 +4163,11 @@ components:
           title: File Type
           description: tr_oth, tr_cre, tr_mrk, tr_sov, SDD, TR_Metadata or unrecognised
           examples:
-            - tr_cre
+          - tr_cre
         recognised:
           anyOf:
-            - type: boolean
-            - type: 'null'
+          - type: boolean
+          - type: 'null'
           title: Recognised
           description: null until the worker has inspected the file; then true when
             name and content match a known EBA file
@@ -3921,45 +4176,45 @@ components:
           title: Encoding
           description: utf-8, cp1252 or xlsx
           examples:
-            - cp1252
+          - cp1252
         rows:
           anyOf:
-            - type: integer
-            - type: 'null'
+          - type: integer
+          - type: 'null'
           title: Rows
           description: Rows loaded into the staging table (aggregate bucket included)
         aggregate_rows:
           anyOf:
-            - type: integer
-            - type: 'null'
+          - type: integer
+          - type: 'null'
           title: Aggregate Rows
           description: Rows of the bucket 'All other banks' (LEI of X characters or
             country OT)
         columns:
           anyOf:
-            - items:
-                type: string
-              type: array
-            - type: 'null'
+          - items:
+              type: string
+            type: array
+          - type: 'null'
           title: Columns
           description: Normalised column names of a data file
         reason:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Reason
           description: Why the file was not recognised
         staging_table:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Staging Table
           examples:
-            - staging.f6
+          - staging.f6
         file_id:
           anyOf:
-            - type: integer
-            - type: 'null'
+          - type: integer
+          - type: 'null'
           title: File Id
         seconds:
           type: number
@@ -3977,11 +4232,11 @@ components:
           title: Warnings
       type: object
       required:
-        - name
-        - size_bytes
-        - sha256
-        - file_type
-        - encoding
+      - name
+      - size_bytes
+      - sha256
+      - file_type
+      - encoding
       title: FileModel
     FileValidationModel:
       properties:
@@ -4013,14 +4268,14 @@ components:
           title: Issues
       type: object
       required:
-        - file_id
-        - file_name
-        - file_type
-        - rows
-        - errors
-        - warnings
-        - infos
-        - issues
+      - file_id
+      - file_name
+      - file_type
+      - rows
+      - errors
+      - warnings
+      - infos
+      - issues
       title: FileValidationModel
     Health:
       properties:
@@ -4029,7 +4284,7 @@ components:
           title: Status
           description: ok, or degraded when the database or the worker looks wrong
           examples:
-            - ok
+          - ok
         version:
           type: string
           title: Version
@@ -4043,21 +4298,21 @@ components:
           title: Modules
         queue:
           anyOf:
-            - $ref: '#/components/schemas/QueueState'
-            - type: 'null'
+          - $ref: '#/components/schemas/QueueState'
+          - type: 'null'
         worker_hint:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Worker Hint
           description: 'Set when jobs wait and nothing is processing them: the worker
             process is probably not running'
       type: object
       required:
-        - status
-        - version
-        - database
-        - modules
+      - status
+      - version
+      - database
+      - modules
       title: Health
     Histogram:
       properties:
@@ -4088,13 +4343,13 @@ components:
           title: Stats
       type: object
       required:
-        - version_id
-        - dataset
-        - item
-        - period
-        - rows
-        - bins
-        - stats
+      - version_id
+      - dataset
+      - item
+      - period
+      - rows
+      - bins
+      - stats
       title: Histogram
     HistogramBin:
       properties:
@@ -4109,9 +4364,9 @@ components:
           title: Count
       type: object
       required:
-        - x0
-        - x1
-        - count
+      - x0
+      - x1
+      - count
       title: HistogramBin
     HistogramResponse:
       properties:
@@ -4123,13 +4378,13 @@ components:
           title: Item
         label:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Label
         period:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Period
         rows:
           type: integer
@@ -4162,38 +4417,38 @@ components:
           title: Bins
         stats:
           anyOf:
-            - $ref: '#/components/schemas/HistogramStats'
-            - type: 'null'
+          - $ref: '#/components/schemas/HistogramStats'
+          - type: 'null'
         range:
           anyOf:
-            - $ref: '#/components/schemas/ValueRange'
-            - type: 'null'
+          - $ref: '#/components/schemas/ValueRange'
+          - type: 'null'
         outside:
           type: integer
           title: Outside
           description: Numeric values counted but not drawn (clipped or off-scale)
         note:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Note
         elapsed_ms:
           type: number
           title: Elapsed Ms
       type: object
       required:
-        - file_id
-        - item
-        - rows
-        - n
-        - nulls
-        - non_numeric
-        - non_positive
-        - scale
-        - clip
-        - bins
-        - outside
-        - elapsed_ms
+      - file_id
+      - item
+      - rows
+      - n
+      - nulls
+      - non_numeric
+      - non_positive
+      - scale
+      - clip
+      - bins
+      - outside
+      - elapsed_ms
       title: HistogramResponse
     HistogramStats:
       properties:
@@ -4223,20 +4478,93 @@ components:
           title: Mean
         std:
           anyOf:
-            - type: number
-            - type: 'null'
+          - type: number
+          - type: 'null'
           title: Std
       type: object
       required:
-        - min
-        - p01
-        - p25
-        - median
-        - p75
-        - p99
-        - max
-        - mean
+      - min
+      - p01
+      - p25
+      - median
+      - p75
+      - p99
+      - max
+      - mean
       title: HistogramStats
+    HistoryAlert:
+      properties:
+        setting:
+          type: string
+          title: Setting
+        alert:
+          type: boolean
+          title: Alert
+      type: object
+      required:
+      - setting
+      - alert
+      title: HistoryAlert
+    HistoryModel:
+      properties:
+        model_id:
+          type: integer
+          title: Model Id
+        name:
+          type: string
+          title: Name
+        algorithm:
+          type: string
+          title: Algorithm
+        status:
+          type: string
+          title: Status
+        role:
+          type: string
+          enum:
+          - champion
+          - evaluation model
+          title: Role
+      type: object
+      required:
+      - model_id
+      - name
+      - algorithm
+      - status
+      - role
+      title: HistoryModel
+    HistoryPeriod:
+      properties:
+        period_end:
+          type: string
+          format: date
+          title: Period End
+        score:
+          type: number
+          title: Score
+        rank:
+          type: integer
+          title: Rank
+        n_scored:
+          type: integer
+          title: N Scored
+        percentile:
+          type: number
+          title: Percentile
+        alerts:
+          items:
+            $ref: '#/components/schemas/HistoryAlert'
+          type: array
+          title: Alerts
+      type: object
+      required:
+      - period_end
+      - score
+      - rank
+      - n_scored
+      - percentile
+      - alerts
+      title: HistoryPeriod
     ImportDetail:
       properties:
         import_id:
@@ -4248,7 +4576,7 @@ components:
           description: uploaded, validated, approved, loading, loaded, rejected, cancelled
             or failed
           examples:
-            - uploaded
+          - uploaded
         files:
           items:
             $ref: '#/components/schemas/FileModel'
@@ -4260,23 +4588,23 @@ components:
           default: 0.0
         error:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Error
         edition_label:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Edition Label
         created_at:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Created At
         created_by:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Created By
         has_staging:
           type: boolean
@@ -4285,13 +4613,13 @@ components:
           default: false
         job_id:
           anyOf:
-            - type: integer
-            - type: 'null'
+          - type: integer
+          - type: 'null'
           title: Job Id
         job_status:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Job Status
           description: 'State of the loading job: pending, processing, completed or
             failed'
@@ -4303,14 +4631,14 @@ components:
           default: 0
         progress_message:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Progress Message
       type: object
       required:
-        - import_id
-        - status
-        - files
+      - import_id
+      - status
+      - files
       title: ImportDetail
     ImportSummary:
       properties:
@@ -4322,16 +4650,16 @@ components:
           title: Status
         edition_label:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Edition Label
         created_at:
           type: string
           title: Created At
         created_by:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Created By
         files:
           type: integer
@@ -4343,16 +4671,16 @@ components:
           title: File Names
         error:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Error
         has_staging:
           type: boolean
           title: Has Staging
         job_status:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Job Status
         progress:
           type: integer
@@ -4360,20 +4688,20 @@ components:
           default: 0
         progress_message:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Progress Message
       type: object
       required:
-        - import_id
-        - status
-        - edition_label
-        - created_at
-        - created_by
-        - files
-        - file_names
-        - error
-        - has_staging
+      - import_id
+      - status
+      - edition_label
+      - created_at
+      - created_by
+      - files
+      - file_names
+      - error
+      - has_staging
       title: ImportSummary
     IndicatorSeries:
       properties:
@@ -4391,56 +4719,56 @@ components:
           title: Rows
       type: object
       required:
-        - indicator_id
-        - bank_id
-        - rows
+      - indicator_id
+      - bank_id
+      - rows
       title: IndicatorSeries
     Indicators:
       properties:
         total_capital_ratio:
           anyOf:
-            - type: number
-            - type: 'null'
+          - type: number
+          - type: 'null'
           title: Total Capital Ratio
         tier1_ratio:
           anyOf:
-            - type: number
-            - type: 'null'
+          - type: number
+          - type: 'null'
           title: Tier1 Ratio
         cet1_ratio:
           anyOf:
-            - type: number
-            - type: 'null'
+          - type: number
+          - type: 'null'
           title: Cet1 Ratio
         npl_ratio:
           anyOf:
-            - type: number
-            - type: 'null'
+          - type: number
+          - type: 'null'
           title: Npl Ratio
         leverage_ratio:
           anyOf:
-            - type: number
-            - type: 'null'
+          - type: number
+          - type: 'null'
           title: Leverage Ratio
         lcr:
           anyOf:
-            - type: number
-            - type: 'null'
+          - type: number
+          - type: 'null'
           title: Lcr
         lcr_definition:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Lcr Definition
       type: object
       required:
-        - total_capital_ratio
-        - tier1_ratio
-        - cet1_ratio
-        - npl_ratio
-        - leverage_ratio
-        - lcr
-        - lcr_definition
+      - total_capital_ratio
+      - tier1_ratio
+      - cet1_ratio
+      - npl_ratio
+      - leverage_ratio
+      - lcr
+      - lcr_definition
       title: Indicators
     IngestConfig:
       properties:
@@ -4449,15 +4777,15 @@ components:
           title: Max Upload Mb
           description: Largest accepted file, in MB
           examples:
-            - 170.0
+          - 170.0
         accepted_extensions:
           items:
             type: string
           type: array
           title: Accepted Extensions
           examples:
-            - - .csv
-              - .xlsx
+          - - .csv
+            - .xlsx
         authentication:
           type: boolean
           title: Authentication
@@ -4466,8 +4794,8 @@ components:
           default: true
       type: object
       required:
-        - max_upload_mb
-        - accepted_extensions
+      - max_upload_mb
+      - accepted_extensions
       title: IngestConfig
     IssueModel:
       properties:
@@ -4475,7 +4803,7 @@ components:
           type: string
           title: Rule
           examples:
-            - V02
+          - V02
         title:
           type: string
           title: Title
@@ -4505,13 +4833,13 @@ components:
           default: 0.0
       type: object
       required:
-        - rule
-        - title
-        - severity
-        - status
-        - affected_rows
-        - detail
-        - examples
+      - rule
+      - title
+      - severity
+      - status
+      - affected_rows
+      - detail
+      - examples
       title: IssueModel
     ItemPage:
       properties:
@@ -4540,13 +4868,13 @@ components:
           title: Elapsed Ms
       type: object
       required:
-        - file_id
-        - items
-        - total
-        - page
-        - page_size
-        - pages
-        - elapsed_ms
+      - file_id
+      - items
+      - total
+      - page
+      - page_size
+      - pages
+      - elapsed_ms
       title: ItemPage
     ItemRow:
       properties:
@@ -4554,11 +4882,11 @@ components:
           type: string
           title: Item
           examples:
-            - '2020140'
+          - '2020140'
         label:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Label
         rows:
           type: integer
@@ -4580,12 +4908,12 @@ components:
           description: Distinct labels of the item (more than 1 is suspicious)
       type: object
       required:
-        - item
-        - rows
-        - banks
-        - null_amount
-        - non_numeric_amount
-        - labels
+      - item
+      - rows
+      - banks
+      - null_amount
+      - non_numeric_amount
+      - labels
       title: ItemRow
     JobInfo:
       properties:
@@ -4609,36 +4937,36 @@ components:
           title: Attempts
         message:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Message
         error:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Error
         created_at:
           type: string
           title: Created At
         started_at:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Started At
         finished_at:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Finished At
       type: object
       required:
-        - job_id
-        - import_id
-        - kind
-        - status
-        - progress
-        - attempts
-        - created_at
+      - job_id
+      - import_id
+      - kind
+      - status
+      - progress
+      - attempts
+      - created_at
       title: JobInfo
     LicenceWithdrawal:
       properties:
@@ -4653,9 +4981,9 @@ components:
           title: Source
       type: object
       required:
-        - year
-        - note
-        - source
+      - year
+      - note
+      - source
       title: LicenceWithdrawal
     LoadQueued:
       properties:
@@ -4670,9 +4998,9 @@ components:
           title: Created
       type: object
       required:
-        - job_id
-        - status
-        - created
+      - job_id
+      - status
+      - created
       title: LoadQueued
     LoginRequest:
       properties:
@@ -4686,8 +5014,8 @@ components:
           title: Password
       type: object
       required:
-        - username
-        - password
+      - username
+      - password
       title: LoginRequest
     MLOptions:
       properties:
@@ -4734,15 +5062,15 @@ components:
           title: Top Alert Share
       type: object
       required:
-        - grids
-        - feature_sets
-        - algorithms
-        - thresholds
-        - max_budget
-        - folds
-        - labels
-        - tail_quantiles
-        - top_alert_share
+      - grids
+      - feature_sets
+      - algorithms
+      - thresholds
+      - max_budget
+      - folds
+      - labels
+      - tail_quantiles
+      - top_alert_share
       title: MLOptions
     ManagedUser:
       properties:
@@ -4763,21 +5091,21 @@ components:
           title: Locked
         last_login_at:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Last Login At
         created_at:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Created At
       type: object
       required:
-        - user_id
-        - username
-        - role
-        - is_active
-        - locked
+      - user_id
+      - username
+      - role
+      - is_active
+      - locked
       title: ManagedUser
     Me:
       properties:
@@ -4792,15 +5120,15 @@ components:
           title: Role
         csrf_token:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Csrf Token
           description: same value as the eba_csrf cookie (cookie sessions)
       type: object
       required:
-        - user_id
-        - username
-        - role
+      - user_id
+      - username
+      - role
       title: Me
     Meta:
       properties:
@@ -4833,11 +5161,11 @@ components:
             lets the client map errors to messages'
       type: object
       required:
-        - import_statuses
-        - job_statuses
-        - job_kinds
-        - file_types
-        - problem_types
+      - import_statuses
+      - job_statuses
+      - job_kinds
+      - file_types
+      - problem_types
       title: Meta
     ModelRow:
       properties:
@@ -4859,12 +5187,87 @@ components:
       additionalProperties: true
       type: object
       required:
-        - model_id
-        - experiment_id
-        - algorithm
-        - status
-        - protected
+      - model_id
+      - experiment_id
+      - algorithm
+      - status
+      - protected
       title: ModelRow
+    ModelScore:
+      properties:
+        model_id:
+          type: integer
+          title: Model Id
+        name:
+          type: string
+          title: Name
+        algorithm:
+          type: string
+          title: Algorithm
+        status:
+          type: string
+          title: Status
+        role:
+          type: string
+          enum:
+          - champion
+          - evaluation model
+          title: Role
+        design:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Design
+        test_metrics:
+          $ref: '#/components/schemas/TestMetrics'
+        score:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Score
+          description: Probability; null when the model has no score for this bank
+            and period
+        rank:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Rank
+          description: 1 = highest score among the banks scored by this model in this
+            period; ties share the best rank
+        n_scored:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: N Scored
+          description: Banks scored by this model in this period
+        percentile:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Percentile
+          description: '100 x (n_scored - rank) / (n_scored - 1): 100 for the highest
+            score, 0 for the lowest; 100 when n_scored is 1'
+        alerts:
+          items:
+            $ref: '#/components/schemas/AlertSetting'
+          type: array
+          title: Alerts
+        contributions:
+          items:
+            $ref: '#/components/schemas/Contribution'
+          type: array
+          title: Contributions
+      type: object
+      required:
+      - model_id
+      - name
+      - algorithm
+      - status
+      - role
+      - test_metrics
+      - alerts
+      - contributions
+      title: ModelScore
     NewUser:
       properties:
         username:
@@ -4881,9 +5284,27 @@ components:
           default: user
       type: object
       required:
-        - username
-        - password
+      - username
+      - password
       title: NewUser
+    NoScoreReason:
+      properties:
+        code:
+          type: string
+          enum:
+          - specialist_institution
+          - not_a_scoring_period
+          - missing_features
+          - no_panel_row
+          title: Code
+        message:
+          type: string
+          title: Message
+      type: object
+      required:
+      - code
+      - message
+      title: NoScoreReason
     NullAnalysis:
       properties:
         file_id:
@@ -4893,7 +5314,7 @@ components:
           type: string
           title: By
           examples:
-            - period
+          - period
         columns:
           items:
             type: string
@@ -4909,11 +5330,11 @@ components:
           title: Elapsed Ms
       type: object
       required:
-        - file_id
-        - by
-        - columns
-        - groups
-        - elapsed_ms
+      - file_id
+      - by
+      - columns
+      - groups
+      - elapsed_ms
       title: NullAnalysis
     NullGroup:
       properties:
@@ -4923,8 +5344,8 @@ components:
           description: The period or the item
         label:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Label
           description: Item label (by=item)
         rows:
@@ -4942,10 +5363,10 @@ components:
           title: Null Pct
       type: object
       required:
-        - group
-        - rows
-        - nulls
-        - null_pct
+      - group
+      - rows
+      - nulls
+      - null_pct
       title: NullGroup
     PagedDatasets:
       properties:
@@ -4965,10 +5386,10 @@ components:
           title: Total
       type: object
       required:
-        - items
-        - page
-        - page_size
-        - total
+      - items
+      - page
+      - page_size
+      - total
       title: PagedDatasets
     PagedExperiments:
       properties:
@@ -4988,10 +5409,10 @@ components:
           title: Total
       type: object
       required:
-        - items
-        - page
-        - page_size
-        - total
+      - items
+      - page
+      - page_size
+      - total
       title: PagedExperiments
     PagedModels:
       properties:
@@ -5011,10 +5432,10 @@ components:
           title: Total
       type: object
       required:
-        - items
-        - page
-        - page_size
-        - total
+      - items
+      - page
+      - page_size
+      - total
       title: PagedModels
     PagedPredictions:
       properties:
@@ -5031,9 +5452,9 @@ components:
           title: Page Size
       type: object
       required:
-        - items
-        - page
-        - page_size
+      - items
+      - page
+      - page_size
       title: PagedPredictions
     PairModel:
       properties:
@@ -5041,32 +5462,32 @@ components:
           type: integer
           title: Year
           examples:
-            - 2020
+          - 2020
         quarter:
           type: integer
           maximum: 4.0
           minimum: 1.0
           title: Quarter
           examples:
-            - 2
+          - 2
         banks:
           type: integer
           title: Banks
           description: Distinct banks (aggregate bucket excluded)
           examples:
-            - 135
+          - 135
         rows:
           type: integer
           title: Rows
           description: Rows (aggregate bucket excluded)
           examples:
-            - 210083
+          - 210083
       type: object
       required:
-        - year
-        - quarter
-        - banks
-        - rows
+      - year
+      - quarter
+      - banks
+      - rows
       title: PairModel
       description: A (year, quarter) found in the Period column of a data file.
     PanelFeatures:
@@ -5083,8 +5504,8 @@ components:
           title: Flags
       type: object
       required:
-        - features
-        - flags
+      - features
+      - flags
       title: PanelFeatures
     PanelSeries:
       properties:
@@ -5099,8 +5520,8 @@ components:
           title: Periods
       type: object
       required:
-        - bank_id
-        - periods
+      - bank_id
+      - periods
       title: PanelSeries
     PasswordReset:
       properties:
@@ -5110,7 +5531,7 @@ components:
           title: New Password
       type: object
       required:
-        - new_password
+      - new_password
       title: PasswordReset
     PeriodInfo:
       properties:
@@ -5119,7 +5540,7 @@ components:
           title: Period
           description: As in the file (YYYYMM)
           examples:
-            - '202006'
+          - '202006'
         year:
           type: integer
           title: Year
@@ -5137,11 +5558,11 @@ components:
           description: Rows, aggregate bucket excluded
       type: object
       required:
-        - period
-        - year
-        - quarter
-        - banks
-        - rows
+      - period
+      - year
+      - quarter
+      - banks
+      - rows
       title: PeriodInfo
     PredictionRow:
       properties:
@@ -5165,12 +5586,12 @@ components:
       additionalProperties: true
       type: object
       required:
-        - model_id
-        - bank_id
-        - period_end
-        - threshold_setting
-        - probability
-        - alert
+      - model_id
+      - bank_id
+      - period_end
+      - threshold_setting
+      - probability
+      - alert
       title: PredictionRow
     Preview:
       properties:
@@ -5205,14 +5626,14 @@ components:
           title: Pages
       type: object
       required:
-        - version_id
-        - dataset
-        - columns
-        - rows
-        - total
-        - page
-        - page_size
-        - pages
+      - version_id
+      - dataset
+      - columns
+      - rows
+      - total
+      - page
+      - page_size
+      - pages
       title: Preview
     PreviewPage:
       properties:
@@ -5246,8 +5667,8 @@ components:
           title: Pages
         sort:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Sort
         order:
           type: string
@@ -5258,14 +5679,14 @@ components:
           title: Elapsed Ms
       type: object
       required:
-        - file_id
-        - columns
-        - rows
-        - total
-        - page
-        - page_size
-        - pages
-        - elapsed_ms
+      - file_id
+      - columns
+      - rows
+      - total
+      - page
+      - page_size
+      - pages
+      - elapsed_ms
       title: PreviewPage
     Problem:
       properties:
@@ -5273,54 +5694,54 @@ components:
           type: string
           title: Code
           examples:
-            - duplicate-file
+          - duplicate-file
         message:
           type: string
           title: Message
           examples:
-            - File already loaded
+          - File already loaded
         details:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Details
           examples:
-            - tr_cre_2.csv was already loaded
+          - tr_cre_2.csv was already loaded
         request_id:
           type: string
           title: Request Id
           examples:
-            - f4e3a2b1c0d9
+          - f4e3a2b1c0d9
         type:
           type: string
           title: Type
           examples:
-            - duplicate-file
+          - duplicate-file
         title:
           type: string
           title: Title
           examples:
-            - File already loaded
+          - File already loaded
         status:
           type: integer
           title: Status
           examples:
-            - 409
+          - 409
         detail:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Detail
           examples:
-            - tr_cre_2.csv was already loaded in import 1 (same sha256)
+          - tr_cre_2.csv was already loaded in import 1 (same sha256)
       type: object
       required:
-        - code
-        - message
-        - request_id
-        - type
-        - title
-        - status
+      - code
+      - message
+      - request_id
+      - type
+      - title
+      - status
       title: Problem
       description: Stable frontend error envelope, retaining RFC 9457 fields for compatibility.
     ProblemType:
@@ -5336,9 +5757,9 @@ components:
           title: Title
       type: object
       required:
-        - type
-        - status
-        - title
+      - type
+      - status
+      - title
       title: ProblemType
     ProcessingConfig:
       properties:
@@ -5398,20 +5819,20 @@ components:
           title: Validation Rules
       type: object
       required:
-        - default_page_size
-        - max_page_size
-        - default_bins
-        - max_bins
-        - default_scatter_points
-        - max_scatter_points
-        - max_top_values
-        - query_timeout_seconds
-        - aggregations
-        - scales
-        - clips
-        - severities
-        - column_roles
-        - validation_rules
+      - default_page_size
+      - max_page_size
+      - default_bins
+      - max_bins
+      - default_scatter_points
+      - max_scatter_points
+      - max_top_values
+      - query_timeout_seconds
+      - aggregations
+      - scales
+      - clips
+      - severities
+      - column_roles
+      - validation_rules
       title: ProcessingConfig
     Profile:
       properties:
@@ -5436,11 +5857,11 @@ components:
           title: Amount
       type: object
       required:
-        - version_id
-        - dataset
-        - rows
-        - columns
-        - amount
+      - version_id
+      - dataset
+      - rows
+      - columns
+      - amount
       title: Profile
     ProfileInfo:
       properties:
@@ -5455,14 +5876,14 @@ components:
           title: Regulatory
         name:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Name
       type: object
       required:
-        - key
-        - label
-        - regulatory
+      - key
+      - label
+      - regulatory
       title: ProfileInfo
     ProfileQuarter:
       properties:
@@ -5477,28 +5898,28 @@ components:
           title: Regulatory
         name:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Name
         status:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Status
         reason:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Reason
         r0_alert:
           anyOf:
-            - type: boolean
-            - type: 'null'
+          - type: boolean
+          - type: 'null'
           title: R0 Alert
         r1_alert:
           anyOf:
-            - type: boolean
-            - type: 'null'
+          - type: boolean
+          - type: 'null'
           title: R1 Alert
         rules:
           items:
@@ -5507,11 +5928,11 @@ components:
           title: Rules
       type: object
       required:
-        - key
-        - label
-        - regulatory
-        - status
-        - rules
+      - key
+      - label
+      - regulatory
+      - status
+      - rules
       title: ProfileQuarter
     ProfileResponse:
       properties:
@@ -5533,11 +5954,11 @@ components:
           title: Elapsed Ms
       type: object
       required:
-        - file_id
-        - rows
-        - columns
-        - amount
-        - elapsed_ms
+      - file_id
+      - rows
+      - columns
+      - amount
+      - elapsed_ms
       title: ProfileResponse
     PublicHealth:
       properties:
@@ -5546,10 +5967,10 @@ components:
           title: Status
           description: ok, or degraded when the database or the worker looks wrong
           examples:
-            - ok
+          - ok
       type: object
       required:
-        - status
+      - status
       title: PublicHealth
     PublicPeriod:
       properties:
@@ -5582,15 +6003,15 @@ components:
           title: Rows Sov
       type: object
       required:
-        - version_id
-        - year
-        - quarter
-        - period_end
-        - import_id
-        - rows_oth
-        - rows_cre
-        - rows_mrk
-        - rows_sov
+      - version_id
+      - year
+      - quarter
+      - period_end
+      - import_id
+      - rows_oth
+      - rows_cre
+      - rows_mrk
+      - rows_sov
       title: PublicPeriod
     QuarterResponse:
       properties:
@@ -5625,15 +6046,15 @@ components:
           title: Descriptive Checks
       type: object
       required:
-        - run
-        - source
-        - notes
-        - bank
-        - period
-        - regime
-        - indicators
-        - profiles
-        - descriptive_checks
+      - run
+      - source
+      - notes
+      - bank
+      - period
+      - regime
+      - indicators
+      - profiles
+      - descriptive_checks
       title: QuarterResponse
     QueueState:
       properties:
@@ -5648,15 +6069,15 @@ components:
           title: Failed Last 24H
         oldest_pending_seconds:
           anyOf:
-            - type: number
-            - type: 'null'
+          - type: number
+          - type: 'null'
           title: Oldest Pending Seconds
           description: Age of the oldest job still waiting
       type: object
       required:
-        - pending
-        - processing
-        - failed_last_24h
+      - pending
+      - processing
+      - failed_last_24h
       title: QueueState
     ReportQuarter:
       properties:
@@ -5671,9 +6092,9 @@ components:
           title: Reporting Date
       type: object
       required:
-        - period
-        - quarter
-        - reporting_date
+      - period
+      - quarter
+      - reporting_date
       title: ReportQuarter
     ReportType:
       properties:
@@ -5690,9 +6111,9 @@ components:
           title: Datasets
       type: object
       required:
-        - name
-        - label
-        - datasets
+      - name
+      - label
+      - datasets
       title: ReportType
     ReportYear:
       properties:
@@ -5701,7 +6122,7 @@ components:
           title: Year
       type: object
       required:
-        - year
+      - year
       title: ReportYear
     RuleDetail:
       properties:
@@ -5710,40 +6131,40 @@ components:
           title: Rule Id
         family:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Family
         severity:
           anyOf:
-            - type: number
-            - type: 'null'
+          - type: number
+          - type: 'null'
           title: Severity
         value:
           anyOf:
-            - type: number
-            - type: 'null'
+          - type: number
+          - type: 'null'
           title: Value
         threshold:
           title: Threshold
         threshold_source:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Threshold Source
         threshold_status:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Threshold Status
       type: object
       required:
-        - rule_id
-        - family
-        - severity
-        - value
-        - threshold
-        - threshold_source
-        - threshold_status
+      - rule_id
+      - family
+      - severity
+      - value
+      - threshold
+      - threshold_source
+      - threshold_status
       title: RuleDetail
     RuleInfo:
       properties:
@@ -5761,10 +6182,10 @@ components:
           title: Description
       type: object
       required:
-        - id
-        - title
-        - severity
-        - description
+      - id
+      - title
+      - severity
+      - description
       title: RuleInfo
     RunInfo:
       properties:
@@ -5779,24 +6200,24 @@ components:
           title: Directory
         run_date:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Run Date
         source_sha256:
           type: string
           title: Source Sha256
         head_commit:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Head Commit
       type: object
       required:
-        - kind
-        - label
-        - directory
-        - run_date
-        - source_sha256
+      - kind
+      - label
+      - directory
+      - run_date
+      - source_sha256
       title: RunInfo
     Scatter:
       properties:
@@ -5823,12 +6244,12 @@ components:
           title: Points
       type: object
       required:
-        - version_id
-        - dataset
-        - item_x
-        - item_y
-        - period
-        - points
+      - version_id
+      - dataset
+      - item_x
+      - item_y
+      - period
+      - points
       title: Scatter
     ScatterAxis:
       properties:
@@ -5840,13 +6261,13 @@ components:
           title: Period
         label:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Label
       type: object
       required:
-        - item
-        - period
+      - item
+      - period
       title: ScatterAxis
     ScatterPoint:
       properties:
@@ -5855,8 +6276,8 @@ components:
           title: Lei
         country:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Country
         x:
           type: number
@@ -5866,9 +6287,9 @@ components:
           title: Y
       type: object
       required:
-        - lei
-        - x
-        - y
+      - lei
+      - x
+      - y
       title: ScatterPoint
     ScatterResponse:
       properties:
@@ -5906,28 +6327,28 @@ components:
           title: Elapsed Ms
       type: object
       required:
-        - file_id
-        - agg
-        - x
-        - y
-        - n_pairs
-        - points
-        - sampled
-        - max_points
-        - stats
-        - elapsed_ms
+      - file_id
+      - agg
+      - x
+      - y
+      - n_pairs
+      - points
+      - sampled
+      - max_points
+      - stats
+      - elapsed_ms
       title: ScatterResponse
     ScatterStats:
       properties:
         pearson:
           anyOf:
-            - type: number
-            - type: 'null'
+          - type: number
+          - type: 'null'
           title: Pearson
         spearman:
           anyOf:
-            - type: number
-            - type: 'null'
+          - type: number
+          - type: 'null'
           title: Spearman
       type: object
       title: ScatterStats
@@ -5944,16 +6365,16 @@ components:
         status:
           additionalProperties:
             anyOf:
-              - $ref: '#/components/schemas/StatusCell'
-              - type: 'null'
+            - $ref: '#/components/schemas/StatusCell'
+            - type: 'null'
           type: object
           title: Status
       type: object
       required:
-        - period
-        - regime
-        - indicators
-        - status
+      - period
+      - regime
+      - indicators
+      - status
       title: SeriesPoint
     SeriesResponse:
       properties:
@@ -5980,12 +6401,12 @@ components:
           title: Series
       type: object
       required:
-        - run
-        - source
-        - notes
-        - bank
-        - profiles
-        - series
+      - run
+      - source
+      - notes
+      - bank
+      - profiles
+      - series
       title: SeriesResponse
     SessionOut:
       properties:
@@ -6000,9 +6421,9 @@ components:
           description: seconds until the access token expires
       type: object
       required:
-        - user
-        - csrf_token
-        - access_expires_in
+      - user
+      - csrf_token
+      - access_expires_in
       title: SessionOut
       description: 'Cookie login: the tokens are in HttpOnly cookies; `csrf_token`
         goes into the X-CSRF-Token header of every POST/PUT/PATCH/DELETE.'
@@ -6035,14 +6456,14 @@ components:
           title: H4 Run Baseline Commit
       type: object
       required:
-        - name
-        - report
-        - url
-        - export
-        - download_date
-        - file
-        - sha256
-        - h4_run_baseline_commit
+      - name
+      - report
+      - url
+      - export
+      - download_date
+      - file
+      - sha256
+      - h4_run_baseline_commit
       title: Source
     StatusBank:
       properties:
@@ -6071,39 +6492,39 @@ components:
           title: Triggered Rules
       type: object
       required:
-        - id
-        - name
-        - status
-        - reason
-        - r0_alert
-        - r1_alert
-        - triggered_rules
+      - id
+      - name
+      - status
+      - reason
+      - r0_alert
+      - r1_alert
+      - triggered_rules
       title: StatusBank
     StatusCell:
       properties:
         status:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Status
         reason:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Reason
         r0_alert:
           anyOf:
-            - type: boolean
-            - type: 'null'
+          - type: boolean
+          - type: 'null'
           title: R0 Alert
         r1_alert:
           anyOf:
-            - type: boolean
-            - type: 'null'
+          - type: boolean
+          - type: 'null'
           title: R1 Alert
       type: object
       required:
-        - status
+      - status
       title: StatusCell
     StatusResponse:
       properties:
@@ -6136,41 +6557,81 @@ components:
           title: Banks
       type: object
       required:
-        - run
-        - source
-        - notes
-        - profile
-        - period
-        - regime
-        - counts
-        - banks
+      - run
+      - source
+      - notes
+      - profile
+      - period
+      - regime
+      - counts
+      - banks
       title: StatusResponse
+    TestMetrics:
+      properties:
+        roc_auc:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Roc Auc
+        pr_auc:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Pr Auc
+        recall_top10:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Recall Top10
+        precision_top10:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Precision Top10
+        base_rate:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Base Rate
+        ci_bank:
+          anyOf:
+          - $ref: '#/components/schemas/CiBank'
+          - type: 'null'
+        n_events:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: N Events
+      type: object
+      title: TestMetrics
+      description: 'Subset of the model card''s test metrics (post-hoc T-7 design:
+        wide intervals, read with `ci_bank`).'
     TopValue:
       properties:
         value:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Value
         count:
           type: integer
           title: Count
       type: object
       required:
-        - value
-        - count
+      - value
+      - count
       title: TopValue
     UserChange:
       properties:
         role:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Role
         is_active:
           anyOf:
-            - type: boolean
-            - type: 'null'
+          - type: boolean
+          - type: 'null'
           title: Is Active
       type: object
       title: UserChange
@@ -6187,9 +6648,9 @@ components:
           title: Role
       type: object
       required:
-        - user_id
-        - username
-        - role
+      - user_id
+      - username
+      - role
       title: UserOut
     ValidationJob:
       properties:
@@ -6205,28 +6666,28 @@ components:
           title: Progress
         message:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Message
         error:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Error
         created_at:
           type: string
           title: Created At
         finished_at:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Finished At
       type: object
       required:
-        - job_id
-        - status
-        - progress
-        - created_at
+      - job_id
+      - status
+      - progress
+      - created_at
       title: ValidationJob
     ValidationQueued:
       properties:
@@ -6237,7 +6698,7 @@ components:
           type: string
           title: Status
           examples:
-            - pending
+          - pending
         created:
           type: boolean
           title: Created
@@ -6245,9 +6706,9 @@ components:
             that job is returned
       type: object
       required:
-        - job_id
-        - status
-        - created
+      - job_id
+      - status
+      - created
       title: ValidationQueued
     ValidationReportModel:
       properties:
@@ -6269,11 +6730,11 @@ components:
           title: Files
       type: object
       required:
-        - import_id
-        - generated_at
-        - seconds
-        - summary
-        - files
+      - import_id
+      - generated_at
+      - seconds
+      - summary
+      - files
       title: ValidationReportModel
     ValidationState:
       properties:
@@ -6282,20 +6743,20 @@ components:
           title: Import Id
         import_status:
           anyOf:
-            - type: string
-            - type: 'null'
+          - type: string
+          - type: 'null'
           title: Import Status
         job:
           anyOf:
-            - $ref: '#/components/schemas/ValidationJob'
-            - type: 'null'
+          - $ref: '#/components/schemas/ValidationJob'
+          - type: 'null'
         report:
           anyOf:
-            - $ref: '#/components/schemas/ValidationReportModel'
-            - type: 'null'
+          - $ref: '#/components/schemas/ValidationReportModel'
+          - type: 'null'
       type: object
       required:
-        - import_id
+      - import_id
       title: ValidationState
     ValidationSummary:
       properties:
@@ -6314,10 +6775,10 @@ components:
           description: True when no rule of severity error failed
       type: object
       required:
-        - errors
-        - warnings
-        - infos
-        - can_proceed
+      - errors
+      - warnings
+      - infos
+      - can_proceed
       title: ValidationSummary
     ValueRange:
       properties:
@@ -6329,8 +6790,8 @@ components:
           title: Hi
       type: object
       required:
-        - lo
-        - hi
+      - lo
+      - hi
       title: ValueRange
   securitySchemes:
     HTTPBearer:
@@ -6340,21 +6801,21 @@ components:
       description: Access token from POST /api/auth/token (paste the token only, without
         'Bearer ').
 tags:
-  - name: system
-    description: Health, enumerations and the state of any job.
-  - name: auth
-    description: Login, refresh, logout and the current user.
-  - name: admin
-    description: User management and audit log (admin only).
-  - name: ingest
-    description: Upload of the original files, import list and report, staging tables.
-  - name: processing
-    description: Preview, profile, null analysis, distribution and scatter charts, and
-      validation of staged data.
-  - name: public-analysis
-    description: Analysis and chart-ready data from public facts and mirror views.
-  - name: ml
-    description: Machine-learning datasets, experiments, models and predictions.
-  - name: bnm
-    description: 'Moldovan banks (BNM DRSB1): status per quarter, series and the rules
+- name: system
+  description: Health, enumerations and the state of any job.
+- name: auth
+  description: Login, refresh, logout and the current user.
+- name: admin
+  description: User management and audit log (admin only).
+- name: ingest
+  description: Upload of the original files, import list and report, staging tables.
+- name: processing
+  description: Preview, profile, null analysis, distribution and scatter charts, and
+    validation of staged data.
+- name: public-analysis
+  description: Analysis and chart-ready data from public facts and mirror views.
+- name: ml
+  description: Machine-learning datasets, experiments, models and predictions.
+- name: bnm
+  description: 'Moldovan banks (BNM DRSB1): status per quarter, series and the rules
     behind a status. Read-only, from BNM_DATABASE_URL and the recorded H4 run.'

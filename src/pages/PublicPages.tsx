@@ -5,7 +5,7 @@ import { api } from "../api/client";
 import type { BankSummary, CrossSection, FeatureDefinition, IndicatorSeries, PanelFeatures, PanelSeries, PublicPeriod, ReportQuarter, ReportType } from "../api/types";
 import { Badge, ErrorBox, Spinner } from "../components/Common";
 import { BankAlertsTab } from "./AlertsPages";
-import { ChampionPredictionsPanel } from "./ModelsPages";
+import { BankMlPanel } from "./bankml/BankMlPanel";
 
 export function PeriodSelector({ onChange }: { onChange?: (period: string) => void }) {
   const [types, setTypes] = useState<ReportType[]>([]); const [type, setType] = useState("");
@@ -70,7 +70,7 @@ export function buildFeatureSeries(rows: Record<string, unknown>[], feature: str
 export function BankDetailPage() {
   const { id } = useParams(); const bankId = Number(id); const [panel, setPanel] = useState<PanelSeries | null>(null); const [features, setFeatures] = useState<PanelFeatures | null>(null); const [tab, setTab] = useState<"panel" | "alerts">("panel"); const [error, setError] = useState<unknown>(null);
   useEffect(() => { Promise.all([api.bankPanel(bankId), api.panelFeatures()]).then(([p, f]) => { setPanel(p); setFeatures(f); }).catch(setError); }, [bankId]);
-  return <div><p><Link to="/banks">← Banks</Link></p><h1>Bank panel</h1><ErrorBox error={error} />{!panel || !features ? <Spinner /> : <><div className="tabs"><button className={tab === "panel" ? "active" : ""} onClick={() => setTab("panel")}>Panel</button><button className={tab === "alerts" ? "active" : ""} onClick={() => setTab("alerts")}>Alerts</button></div>{tab === "alerts" ? <><BankAlertsTab bankId={bankId} /><ChampionPredictionsPanel bankId={bankId} /></> : !panel.periods.length ? <p className="muted">No panel data for this bank.</p> : <div className="feature-grid">{features.features.map((feature) => <FeatureChart key={feature.name} feature={feature} rows={panel.periods} flags={features.flags} bankId={bankId} />)}</div>}</>}</div>;
+  return <div><p><Link to="/banks">← Banks</Link></p><h1>Bank panel</h1><ErrorBox error={error} />{!panel || !features ? <Spinner /> : <><div className="tabs"><button className={tab === "panel" ? "active" : ""} onClick={() => setTab("panel")}>Panel</button><button className={tab === "alerts" ? "active" : ""} onClick={() => setTab("alerts")}>Alerts</button></div>{tab === "alerts" ? <><BankAlertsTab bankId={bankId} /><BankMlPanel bankId={bankId} /></> : !panel.periods.length ? <p className="muted">No panel data for this bank.</p> : <div className="feature-grid">{features.features.map((feature) => <FeatureChart key={feature.name} feature={feature} rows={panel.periods} flags={features.flags} bankId={bankId} />)}</div>}</>}</div>;
 }
 
 function FeatureChart({ feature, rows, flags, bankId }: { feature: FeatureDefinition; rows: Record<string, unknown>[]; flags: Record<string, string>; bankId: number }) {
