@@ -1,6 +1,12 @@
 # Current Project State
 
 ## Current work
+FE-DEPS-UPGRADE done (2026-12-01): vitest 4.1.12, vite 6.4.6,
+@vitejs/plugin-react 5.2.0, react-router-dom 7.18.7,
+@testing-library/dom 10.4.2 (explicit); npm audit 0 vulnerabilities;
+CI audit steps blocking; return path hardened. 167 tests pass.
+Note: vitest keeps a nested vite 8 (tests and build use different vite).
+
 FE-DOCKER-CI done (2026-12-01): Dockerfile (node 20.19.5 -> nginx
 1.27.5, non-root, :8080), nginx/ config, .dockerignore, CI workflow
 .github/workflows/frontend.yaml, README Docker section. Image 49.7 MB.

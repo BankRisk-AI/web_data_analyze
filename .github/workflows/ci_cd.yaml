@@ -23,19 +23,10 @@ jobs:
         run: npx vitest run
       - name: Build
         run: npm run build
-      - name: Dependency audit (high and above)
-        run: |
-          set +e
-          npm audit --audit-level=high 2>&1 | tee audit.log
-          code=${PIPESTATUS[0]}
-          set -e
-          if [ "$code" -ne 0 ]; then
-            if grep -qiE "ENOTFOUND|ECONNREFUSED|ETIMEDOUT|EAI_AGAIN|ECONNRESET|audit endpoint" audit.log; then
-              echo "::warning::npm audit could not reach the registry; not failing"
-            else
-              exit "$code"
-            fi
-          fi
+      - name: Audit runtime dependencies (blocking, moderate and above)
+        run: npm audit --omit=dev --audit-level=moderate
+      - name: Audit all dependencies (blocking, high and above)
+        run: npm audit --audit-level=high
 
   docker:
     runs-on: ubuntu-latest
