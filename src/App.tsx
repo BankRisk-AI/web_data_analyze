@@ -11,6 +11,8 @@ import { BankDetailPage, BanksPage, CrossSectionPage, PublicExplorePage, RawIndi
 import { AlertDetailPage, AlertsHeatmapPage, AlertsOverviewPage } from "./pages/AlertsPages";
 import { ExperimentDetailPage, ModelDetailPage, ModelsPage } from "./pages/ModelsPages";
 
+import { BnmPage } from "./pages/bnm/BnmPage";
+import { BnmBankPage } from "./pages/bnm/BnmBankPage";
 import { AppShell } from "./layout/AppShell";
 
 export function AppRoutes() {
@@ -28,6 +30,8 @@ export function AppRoutes() {
         <Route path="/public" element={<PublicExplorePage />} />
         <Route path="/banks" element={<BanksPage />} />
         <Route path="/banks/:id" element={<BankDetailPage />} />
+        <Route path="/bnm" element={<BnmPage />} />
+        <Route path="/bnm/:id" element={<BnmBankPage />} />
         <Route path="/alerts" element={<AlertsOverviewPage />} />
         <Route path="/alerts/heatmap" element={<AlertsHeatmapPage />} />
         <Route path="/alerts/:id" element={<AlertDetailPage />} />

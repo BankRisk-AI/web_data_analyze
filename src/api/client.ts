@@ -8,6 +8,9 @@ import type {
   Me, NewUser, PasswordReset, SessionOut, UserChange,
 } from "./types";
 
+import type {
+  BnmBanks, BnmQuarter, BnmSeries, BnmStatus,
+} from "./bnm";
 import type { MlBankHistory, MlBankScores } from "./mlScores";
 import { broadcastLogout, configureAuth, csrfValue, refreshSession, sessionLost, setCsrfToken } from "./session";
 import { networkProblem, problemCode } from "./errors";
@@ -112,6 +115,17 @@ function mlPage<T>(p: Promise<MlPage<T>>): Promise<MlPage<T>> {
   return p.then((v) => ({ ...v, rows: v.rows ?? v.items ?? [] }));
 }
 
+/** Lists answer `rows` (contract) or `items`; never leave it undefined. */
+function rowsOf<T extends { rows: unknown[]; total: number }>(
+  p: Promise<T>,
+): Promise<T> {
+  return p.then((v) => {
+    const alt = (v as { items?: T["rows"] } | null)?.items;
+    const rows = v?.rows ?? alt ?? [];
+    return { ...v, rows, total: v?.total ?? rows.length } as T;
+  });
+}
+
 export const api = {
   login: async (credentials: LoginRequest) => { const session = await request<SessionOut>("/auth/login", jsonInit("POST", credentials)); setCsrfToken(session.csrf_token); return session; },
   me: async () => { const value = await request<Me>("/auth/me"); if (value.csrf_token) setCsrfToken(value.csrf_token); return value; },
@@ -152,7 +166,7 @@ export const api = {
   reportYears: (type: string) => request<ReportYear[]>(`/public/report-types/${encodeURIComponent(type)}/years`),
   reportQuarters: (type: string, year: number) => request<ReportQuarter[]>(`/public/report-types/${encodeURIComponent(type)}/years/${year}/quarters`),
   banks: (query?: { page?: number; page_size?: number; country?: string; search?: string }) =>
-    request<BankList>(withQuery("/public/banks", query)),
+    rowsOf(request<BankList>(withQuery("/public/banks", query))),
   bankPanel: (id: number) => request<PanelSeries>(`/public/banks/${id}/panel`),
   panelFeatures: () => request<PanelFeatures>("/public/panel/features"),
   crossSection: (query: { period: string; feature: string; exclude_specialist?: boolean }) =>
@@ -162,7 +176,14 @@ export const api = {
   alertProfiles: () => request<AlertProfile[]>("/public/alerts/profiles"),
   alertSummary: (profile?: string) => request<AlertSummaryResponse>(withQuery("/public/alerts/summary", { profile })),
   alerts: (query: { period: string; profile?: string; exclude_specialist?: boolean; page?: number; page_size?: number; level?: string }) =>
-    request<AlertListResponse>(withQuery("/public/alerts", query)),
+    rowsOf(request<AlertListResponse>(withQuery("/public/alerts", query))),
+  bnmBanks: () => request<BnmBanks>("/bnm/banks"),
+  bnmStatus: (profile: string, period?: string) =>
+    request<BnmStatus>(withQuery("/bnm/status", { profile, period })),
+  bnmSeries: (id: string) =>
+    request<BnmSeries>(`/bnm/banks/${encodeURIComponent(id)}/series`),
+  bnmQuarter: (id: string, period: string) => request<BnmQuarter>(
+    `/bnm/banks/${encodeURIComponent(id)}/quarters/${period}`),
   bankAlerts: (bankId: number, profile?: string) =>
     request<BankAlerts>(withQuery(`/public/banks/${bankId}/alerts`, { profile })),
   alert: (alertId: number) => request<AlertDetail>(`/public/alerts/${alertId}`),

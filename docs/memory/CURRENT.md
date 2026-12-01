@@ -1,12 +1,16 @@
 # Current Project State
 
 ## Current work
+FE-BNM done (2026-12-01): /bnm and /bnm/:id (src/pages/bnm/),
+nav Overview. banks()/alerts() normalise rows/total (rowsOf). ML
+panel period selector; ChampionPredictionsPanel removed. Tests: 88
+pass. No minimum lines on BNM chart (API has none). Live API untested.
+
 FE-BANK-ML done (2026-12-01): ML panel on bank Alerts tab
 (src/pages/bankml/) from /ml/banks/{id}/scores + /history only.
 Contributions grouped by base_indicator, :missing separate. Tests:
 81 pass (src/test/bankml.test.tsx). Unverified vs live API (no
-example payload given). ChampionPredictionsPanel is now dead code.
-authUi.test.tsx logs an unhandled BanksPage error (pre-existing).
+example payload given).
 
 FE-ADMIN-1 done (2026-11-30): admin controls wrapped in AdminOnly
 (imports, upload, processing, users, ML); ConfirmDialog + useConfirm

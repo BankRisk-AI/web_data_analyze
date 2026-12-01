@@ -1,6 +1,6 @@
 import {
-  CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis,
-  YAxis,
+  CartesianGrid, Line, LineChart, ReferenceDot, ResponsiveContainer,
+  Tooltip, XAxis, YAxis,
 } from "recharts";
 import type { MlHistoryPeriod } from "../../api/mlScores";
 import { DEFAULT_MODE, monthOf } from "./helpers";
@@ -18,13 +18,16 @@ function AlertDot({ cx, cy, payload }: DotProps) {
     : <circle cx={cx} cy={cy} r={2.5} fill="#2f6f9f" />;
 }
 
-export function ScoreHistory({ periods }: { periods: MlHistoryPeriod[] }) {
+export function ScoreHistory({ periods, selected }: {
+  periods: MlHistoryPeriod[]; selected?: string;
+}) {
   const data: Row[] = periods.map((p) => ({
     period: monthOf(p.period_end), score: p.score, rank: p.rank,
     n: p.n_scored,
     alert: p.alerts.some((a) => a.setting === DEFAULT_MODE && a.alert),
   }));
   if (!data.length) return <p className="muted">No score history.</p>;
+  const sel = data.find((d) => d.period === selected);
   const flagged = data.filter((d) => d.alert).length;
   return (
     <div>
@@ -35,6 +38,8 @@ export function ScoreHistory({ periods }: { periods: MlHistoryPeriod[] }) {
           <XAxis dataKey="period" />
           <YAxis />
           <Tooltip />
+          {sel && <ReferenceDot x={sel.period} y={sel.score} r={9}
+            fill="none" stroke="#1b2a3a" strokeWidth={2} />}
           <Line dataKey="score" stroke="#2f6f9f" isAnimationActive={false}
             dot={<AlertDot />} />
         </LineChart>
@@ -43,6 +48,7 @@ export function ScoreHistory({ periods }: { periods: MlHistoryPeriod[] }) {
         <span style={{ color: "#a33b3b" }}>●</span> period in the top 10%
         alert cut ({flagged} of {data.length}); ranking score, not a
         calibrated probability.
+        {sel && ` Selected period: ${sel.period} (ringed).`}
       </p>
     </div>
   );

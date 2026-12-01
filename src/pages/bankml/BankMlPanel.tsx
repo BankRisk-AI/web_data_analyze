@@ -51,11 +51,16 @@ export function BankMlPanel({ bankId }: { bankId: number }) {
   const [scores, setScores] = useState<MlBankScores | null>(null);
   const [history, setHistory] = useState<MlBankHistory | null>(null);
   const [error, setError] = useState<unknown>(null);
+  const [period, setPeriod] = useState<string | undefined>();
   useEffect(() => {
-    setScores(null); setHistory(null); setError(null);
-    api.mlBankScores(bankId).then(setScores).catch(setError);
+    setHistory(null); setPeriod(undefined);
     api.mlBankHistory(bankId).then(setHistory).catch(() => undefined);
   }, [bankId]);
+  useEffect(() => {
+    setScores(null); setError(null);
+    api.mlBankScores(bankId, period).then(setScores).catch(setError);
+  }, [bankId, period]);
+  const selected = scores ? monthOf(scores.period_end) : undefined;
   const champion = scores?.models.find((m) => m.role === "champion");
   const scored = champion?.score != null;
   return (
@@ -70,11 +75,22 @@ export function BankMlPanel({ bankId }: { bankId: number }) {
           {scores.no_score_reason?.message ?? "no model scored it."}
         </p>
       )}
+      {history && history.periods.length > 1 && (
+        <label>Period
+          <select value={selected ?? ""}
+            onChange={(e) => setPeriod(e.target.value)}>
+            {[...history.periods].reverse().map((p) => (
+              <option key={p.period_end} value={monthOf(p.period_end)}>
+                {monthOf(p.period_end)}</option>))}
+          </select>
+        </label>
+      )}
       {scores && champion && scored && (
         <>
           <Champion m={champion} period={scores.period_end} />
           <ContributionBars items={champion.contributions} />
-          {history && <ScoreHistory periods={history.periods} />}
+          {history && <ScoreHistory periods={history.periods}
+            selected={selected} />}
           <h3>Model comparison</h3>
           <ComparisonTable models={scores.models} />
           <AboutModel model={champion} />

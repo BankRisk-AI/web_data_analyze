@@ -1,5 +1,5 @@
 import {
-  Bell, BarChart3, Brain, Cpu, Files, Grid3x3, History, Landmark,
+  Bell, BarChart3, Building2, Brain, Cpu, Files, Grid3x3, History, Landmark,
   ScatterChart, ScrollText, Upload, Users,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -16,6 +16,8 @@ export interface NavItem {
 
 export const navItems: NavItem[] = [
   { label: "Banks", path: "/banks", icon: Landmark, group: "Overview" },
+  { label: "Moldova (BNM)", path: "/bnm", icon: Building2,
+    group: "Overview" },
   { label: "Alerts", path: "/alerts", icon: Bell, group: "Overview",
     end: true },
   { label: "Heatmap", path: "/alerts/heatmap", icon: Grid3x3,

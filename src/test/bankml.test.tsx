@@ -79,6 +79,26 @@ describe("BankMlPanel", () => {
     expect(text.toLowerCase()).not.toContain("probability");
   });
 
+  it("selects another period via ?period=", async () => {
+    const { calls } = mockFetch({
+      "GET /ml/banks/5/scores": (u) => ({
+        bank_id: 5, models: [champion],
+        period_end: u.searchParams.get("period") === "2023-12"
+          ? "2023-12-31" : "2024-03-31" }),
+      "GET /ml/banks/5/history": () => ({ ...history, periods: [
+        { ...history.periods[0], period_end: "2023-12-31" },
+        history.periods[0]] }),
+    });
+    render(<BankMlPanel bankId={5} />);
+    const sel = await screen.findByLabelText("Period");
+    expect(sel).toHaveValue("2024-03");
+    await userEvent.selectOptions(sel, "2023-12");
+    expect(await screen.findByText(/· 2023-12$/)).toBeInTheDocument();
+    expect(screen.getByLabelText("Period")).toHaveValue("2023-12");
+    expect(screen.getByText(/Selected period: 2023-12/)).toBeInTheDocument();
+    expect(calls.some((c) => c.key === "GET /ml/banks/5/scores")).toBe(true);
+  });
+
   it("explains a bank without a score", async () => {
     mockFetch({
       "GET /ml/banks/6/scores": () => ({

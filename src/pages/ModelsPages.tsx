@@ -68,9 +68,3 @@ export function ExperimentDetailPage() {
   useEffect(() => { if (id) api.mlExperiment(Number(id)).then(setExperiment).catch(setError); }, [id]);
   return <div><p><Link to="/models">← Models</Link></p><h1>Experiment</h1><ErrorBox error={error} />{!experiment ? <Spinner /> : <><section><p>{text(experiment, "target")} / {text(experiment, "grid")} · Algorithms: {text(experiment, "algorithms") || "—"}</p></section><JobProgress experiment={experiment} /></>}</div>;
 }
-
-export function ChampionPredictionsPanel({ bankId }: { bankId: number }) {
-  const [rows, setRows] = useState<MlRecord[]>([]); const [error, setError] = useState<unknown>(null);
-  useEffect(() => { api.mlPredictions({ page: 1, page_size: 200, champion_only: true }).then((value) => setRows((value.rows ?? []).filter((row) => Number(row.bank_id) === bankId))).catch(setError); }, [bankId]);
-  return <section><h2>ML model (experimental)</h2><ErrorBox error={error} />{!rows.length && !error ? <p className="muted">No champion predictions for this bank.</p> : <div className="table-wrap"><table><thead><tr><th>Period</th><th>Champion probability</th><th>Matched FAR</th><th>Max UR 0.9</th></tr></thead><tbody>{rows.map((row, i) => <tr key={i}><td>{text(row, "period")}</td><td>{number(row, "probability", "champion_probability", "prediction")?.toFixed(3) ?? "—"}</td><td>{String(row.matched_far ?? "—")}</td><td>{String(row.max_ur_0_9 ?? "—")}</td></tr>)}</tbody></table></div>}</section>;
-}
