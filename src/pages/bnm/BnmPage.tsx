@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../../api/client";
-import type { BnmBanks, BnmStatus } from "../../api/bnm";
+import type { BnmBanks, BnmPeriods, BnmStatus } from "../../api/bnm";
 import { Spinner } from "../../components/Common";
 import { BankState, StatusBadge } from "./BankState";
 import { BnmError, RunNotes } from "./RunNotes";
-import { coversQuarter, quarterRange } from "./quarters";
+import { coversQuarter, newestFirst } from "./quarters";
 
 const PROFILES = [
   { key: "legal", label: "BNM regulatory" },
@@ -14,12 +14,14 @@ const PROFILES = [
 
 export function BnmPage() {
   const [banks, setBanks] = useState<BnmBanks | null>(null);
+  const [periods, setPeriods] = useState<BnmPeriods | null>(null);
   const [status, setStatus] = useState<BnmStatus | null>(null);
   const [profile, setProfile] = useState("legal");
   const [period, setPeriod] = useState<string | undefined>();
   const [error, setError] = useState<unknown>(null);
   useEffect(() => {
     api.bnmBanks().then(setBanks).catch(setError);
+    api.bnmPeriods().then(setPeriods).catch(setError);
   }, []);
   useEffect(() => {
     setError(null);
@@ -27,7 +29,8 @@ export function BnmPage() {
       setStatus(s); setPeriod((p) => p ?? s.period);
     }).catch(setError);
   }, [profile, period]);
-  const quarters = useMemo(() => quarterRange(banks?.banks ?? []), [banks]);
+  const quarters = useMemo(
+    () => newestFirst(periods?.periods ?? []), [periods]);
   const byId = new Map(status?.banks.map((b) => [b.id, b]));
   const shown = (banks?.banks ?? []).filter(
     (b) => !status || coversQuarter(b, status.period));

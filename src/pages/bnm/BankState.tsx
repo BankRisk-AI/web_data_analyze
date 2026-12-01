@@ -8,7 +8,8 @@ export function BankState({ bank }: { bank: BnmBank }) {
     return (
       <span>
         <Badge kind="bad">failed</Badge>
-        {l && <span className="muted"> licence withdrawn {l.year} · {l.note}
+        {l && <span className="muted">
+          {" "}licence withdrawn {l.date ?? l.year} · {l.note}
           {" "}<a href={l.source} target="_blank" rel="noreferrer">
             source</a></span>}
       </span>

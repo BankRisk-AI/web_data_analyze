@@ -3,7 +3,18 @@ export interface BnmRun {
   kind: string; label: string; run_date: string | null;
   source_sha256: string;
 }
-export interface BnmLicence { year: number; note: string; source: string }
+export interface BnmLicence {
+  year: number; date?: string | null; note: string; source: string;
+}
+export interface BnmLevel {
+  rule_id: string; indicator: string; kind: "minimum" | "buffer_band";
+  level: number; band_from?: number | null; source: string;
+  status?: string | null;
+}
+export interface BnmPeriods {
+  run: BnmRun; notes: string[];
+  periods: { period: string; regime: string }[];
+}
 export interface BnmBank {
   id: string; name: string; status: string;
   first_quarter: string; last_quarter: string;
@@ -36,6 +47,7 @@ export interface BnmIndicators {
 export interface BnmStatusCell { status: string | null; reason?: string | null }
 export interface BnmSeriesPoint {
   period: string; regime: string; indicators: BnmIndicators;
+  minima_profile?: string; minima?: BnmLevel[];
   status: Record<string, BnmStatusCell | null>;
 }
 export interface BnmSeries {

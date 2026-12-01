@@ -9,7 +9,7 @@ import type {
 } from "./types";
 
 import type {
-  BnmBanks, BnmQuarter, BnmSeries, BnmStatus,
+  BnmBanks, BnmPeriods, BnmQuarter, BnmSeries, BnmStatus,
 } from "./bnm";
 import type { MlBankHistory, MlBankScores } from "./mlScores";
 import { broadcastLogout, configureAuth, csrfValue, refreshSession, sessionLost, setCsrfToken } from "./session";
@@ -178,6 +178,7 @@ export const api = {
   alerts: (query: { period: string; profile?: string; exclude_specialist?: boolean; page?: number; page_size?: number; level?: string }) =>
     rowsOf(request<AlertListResponse>(withQuery("/public/alerts", query))),
   bnmBanks: () => request<BnmBanks>("/bnm/banks"),
+  bnmPeriods: () => request<BnmPeriods>("/bnm/periods"),
   bnmStatus: (profile: string, period?: string) =>
     request<BnmStatus>(withQuery("/bnm/status", { profile, period })),
   bnmSeries: (id: string) =>

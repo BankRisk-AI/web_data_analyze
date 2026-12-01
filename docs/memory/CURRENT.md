@@ -1,6 +1,12 @@
 # Current Project State
 
 ## Current work
+BNM levels (2026-12-01): chart draws per-quarter regulatory
+minima/buffer levels from series[].minima (stepAfter, source in
+tooltip, table LevelsTable); full licence date; quarter selector from
+GET /bnm/periods (quarterRange removed). 90 tests pass. Audit report:
+docs/audit/FRONTEND-AUDIT-1.md (47 findings, none fixed yet).
+
 FE-BNM done (2026-12-01): /bnm and /bnm/:id (src/pages/bnm/),
 nav Overview. banks()/alerts() normalise rows/total (rowsOf). ML
 panel period selector; ChampionPredictionsPanel removed. Tests: 88

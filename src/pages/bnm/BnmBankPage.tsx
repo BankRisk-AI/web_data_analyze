@@ -6,6 +6,7 @@ import { Spinner } from "../../components/Common";
 import { BankState, StatusBadge } from "./BankState";
 import { QuarterDetail } from "./QuarterDetail";
 import { BnmError, RunNotes } from "./RunNotes";
+import { LevelsTable } from "./LevelsTable";
 import { SeriesChart } from "./SeriesChart";
 
 export function BnmBankPage() {
@@ -28,6 +29,7 @@ export function BnmBankPage() {
     api.bnmQuarter(id, period).then(setQuarter).catch(setError);
   }, [id, period]);
   const info = banks?.banks.find((b) => b.id === id);
+  const levels = series?.series.find((p) => p.period === period)?.minima;
   const last = series?.series[series.series.length - 1];
   return (
     <div>
@@ -44,9 +46,10 @@ export function BnmBankPage() {
                 status={last?.status[p.key]?.status} /> (latest quarter)</p>
             ))}
             <SeriesChart points={series.series} />
-            <p className="muted">Regulatory minimum lines are not drawn:
-              the API does not supply them. Thresholds appear in the
-              rule table per quarter.</p>
+            <p className="muted">Dashed lines: regulatory levels of each
+              quarter as supplied by the API (step where the regime
+              changes); the source is in the tooltip and the table.</p>
+            <LevelsTable level={levels} />
             <label>Quarter
               <select value={period}
                 onChange={(e) => setPeriod(e.target.value)}>
