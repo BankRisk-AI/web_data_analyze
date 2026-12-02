@@ -1,6 +1,19 @@
 # Current Project State
 
 ## Current work
+FE-3 done (2026-12-02): BNM ML panel (src/pages/bnm/ml/, /bnm/:id),
+/public charts (src/components/charts, src/components/dataset),
+/system fixed. Root cause: page called GET /health (public, only
+{status}) and read health.modules.join -> TypeError, blank page; now
+GET /health/details, sections independent (src/pages/system/).
+New endpoint modules src/api/publicData.ts, bnmMl.ts (types from
+generated.ts, regenerated). PublicPages.tsx split into
+src/pages/public/. 186 tests pass. Unverified live (no login): shape
+of histogram bins / scatter points / profile columns (openapi has
+free-form objects; read tolerantly in charts/shape.ts).
+client.ts still has long lines (only `export { request, withQuery }`
+added).
+
 FE-DEPS-UPGRADE done (2026-12-01): vitest 4.1.12, vite 6.4.6,
 @vitejs/plugin-react 5.2.0, react-router-dom 7.18.7,
 @testing-library/dom 10.4.2 (explicit); npm audit 0 vulnerabilities;

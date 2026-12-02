@@ -19,6 +19,8 @@ import { uploadFiles } from "./upload";
 export { configureAuth, setCsrfToken };
 
 export { ApiError };
+// for the endpoint modules next to this file (publicData, bnmMl)
+export { request, withQuery };
 
 async function problemFrom(res: Response): Promise<Problem> {
   try {

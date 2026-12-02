@@ -1080,6 +1080,152 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/ml/banks/{bank_id}/scores": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * ML scores of one bank
+         * @description Read only. One entry per champion and evaluation model: score, rank among the banks scored by that model in the period, alerts per
+         *     threshold setting and the stored top-5 contributions. `no_score_reason` explains a bank without a score.
+         */
+        get: operations["get_ml_bank_scores"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ml/banks/{bank_id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * ML score history of one bank
+         * @description Read only. Score, rank, n_scored and alert per threshold setting for every scored period of the bank (oldest first).
+         */
+        get: operations["get_ml_bank_history"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bnm/banks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the BNM banks and the sector benchmark */
+        get: operations["list_bnm_banks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bnm/periods": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Quarters present in the run, newest first */
+        get: operations["list_bnm_periods"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bnm/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Status of every bank in a quarter */
+        get: operations["get_bnm_status"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bnm/banks/{bank_id}/series": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Indicators and status per quarter of one bank */
+        get: operations["get_bnm_bank_series"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bnm/banks/{bank_id}/quarters/{period}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Rules and descriptive checks behind one bank-quarter */
+        get: operations["get_bnm_bank_quarter"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bnm/banks/{bank_id}/ml-explore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * EXPERIMENTAL: scores of the frozen EU T-7 model for one BNM bank (not validated on Moldova)
+         * @description Descriptive, no performance metric, not a probability for Moldova. `band_min`/`band_max` are the lowest and highest score over the primary run and the six sensitivity variants. Raw feature values are not exposed. Always show `label` next to the numbers.
+         */
+        get: operations["get_bnm_bank_ml_explore"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1195,6 +1341,28 @@ export interface components {
             /** Families */
             families: string[];
         };
+        /** AlertSetting */
+        AlertSetting: {
+            /**
+             * Setting
+             * @description Threshold setting name, e.g. `top_10pct_per_period`, `operating_point_validation_f2`, `r0_breach`
+             */
+            setting: string;
+            /** Alert */
+            alert: boolean;
+            /**
+             * Threshold
+             * @description Probability threshold (0-1) of a fixed-threshold setting, else null
+             */
+            threshold?: number | null;
+            /**
+             * Top Share
+             * @description Fraction of the scored banks flagged per period for a top-share setting (0.1 = 10%), else null
+             */
+            top_share?: number | null;
+            /** Note */
+            note?: string | null;
+        };
         /** AlertSummary */
         AlertSummary: {
             /** Period */
@@ -1230,6 +1398,22 @@ export interface components {
             /** Mean */
             mean?: number | null;
         };
+        /** ArtifactRefs */
+        ArtifactRefs: {
+            /**
+             * Job Id
+             * @description The queued training job
+             */
+            job_id?: number | null;
+            /** Bundle */
+            bundle?: string | null;
+            /** Model Sha256 */
+            model_sha256?: string | null;
+            /** Result */
+            result?: string | null;
+        } & {
+            [key: string]: unknown;
+        };
         /** AuditRow */
         AuditRow: {
             /** Audit Id */
@@ -1262,6 +1446,35 @@ export interface components {
                 [key: string]: unknown;
             }[];
         };
+        /** BankHistory */
+        BankHistory: {
+            /** Bank Id */
+            bank_id: number;
+            model: components["schemas"]["HistoryModel"];
+            /**
+             * Periods
+             * @description Every scored period of the bank, oldest first
+             */
+            periods: components["schemas"]["HistoryPeriod"][];
+        };
+        /** BankInfo */
+        BankInfo: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Status */
+            status: string;
+            /** First Quarter */
+            first_quarter: string;
+            /** Last Quarter */
+            last_quarter: string;
+            /** Last Reported Quarter */
+            last_reported_quarter: string | null;
+            licence_withdrawal: components["schemas"]["LicenceWithdrawal"] | null;
+            /** Historical Names */
+            historical_names: string[];
+        };
         /** BankList */
         BankList: {
             /** Rows */
@@ -1272,6 +1485,29 @@ export interface components {
             page: number;
             /** Page Size */
             page_size: number;
+        };
+        /** BankRef */
+        BankRef: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Status */
+            status: string;
+        };
+        /** BankScores */
+        BankScores: {
+            /** Bank Id */
+            bank_id: number;
+            /**
+             * Period End
+             * Format: date
+             */
+            period_end: string;
+            /** Models */
+            models: components["schemas"]["ModelScore"][];
+            /** @description Set when no model has a score for this bank and period */
+            no_score_reason?: components["schemas"]["NoScoreReason"] | null;
         };
         /** BankSummary */
         BankSummary: {
@@ -1292,6 +1528,23 @@ export interface components {
             /** Specialist Institution */
             specialist_institution: boolean;
         };
+        /** BanksResponse */
+        BanksResponse: {
+            run: components["schemas"]["RunInfo"];
+            source: components["schemas"]["Source"];
+            /** Notes */
+            notes: string[];
+            /** Banks */
+            banks: components["schemas"]["BankInfo"][];
+            benchmark: components["schemas"]["Benchmark"];
+        };
+        /** Benchmark */
+        Benchmark: {
+            /** Name */
+            name: string;
+            /** Role */
+            role: string;
+        };
         /** Body_compare_ml_models */
         Body_compare_ml_models: {
             /** Model Ids */
@@ -1309,6 +1562,22 @@ export interface components {
              * @description Optional label, e.g. 2020
              */
             edition?: string | null;
+        };
+        /**
+         * CiBank
+         * @description Bank-cluster bootstrap 95% intervals [low, high] of the test metrics.
+         */
+        CiBank: {
+            /** Roc Auc */
+            roc_auc?: number[] | null;
+            /** Pr Auc */
+            pr_auc?: number[] | null;
+            /** Brier */
+            brier?: number[] | null;
+            /** Recall Top10 */
+            recall_top10?: number[] | null;
+            /** Precision Top10 */
+            precision_top10?: number[] | null;
         };
         /** ColumnInfo */
         ColumnInfo: {
@@ -1359,6 +1628,34 @@ export interface components {
              */
             top_values?: components["schemas"]["TopValue"][];
         };
+        /** Contribution */
+        Contribution: {
+            /**
+             * Feature
+             * @description Stored feature name, e.g. `npl_ratio:rank` or `sovereign_hhi:raw:missing`
+             */
+            feature: string;
+            /**
+             * Base Indicator
+             * @description Feature name without its variant suffix (`npl_ratio`)
+             */
+            base_indicator: string;
+            /**
+             * Is Missing Indicator
+             * @description True for a `:missing` column (the model saw that the value was missing)
+             */
+            is_missing_indicator: boolean;
+            /**
+             * Value
+             * @description Feature value of the bank in the unit of the feature (ratios as fractions, `:rank` 0-1, `:rz` a z-score); null when missing
+             */
+            value?: number | null;
+            /**
+             * Contribution
+             * @description Signed contribution to the score (SHAP value; for the logistic regression coefficient x standardised value)
+             */
+            contribution: number;
+        };
         /** CrossSection */
         CrossSection: {
             /** Period */
@@ -1369,6 +1666,28 @@ export interface components {
             values: {
                 [key: string]: unknown;
             }[];
+        };
+        /** CvScores */
+        CvScores: {
+            /**
+             * Mean Pr Auc
+             * @description Mean over the validation years of the PR-AUC, fraction between 0 and 1 (0.19 = 19%)
+             */
+            mean_pr_auc?: number | null;
+            /**
+             * Pr Auc By Year
+             * @description Validation year (YYYY) -> PR-AUC
+             */
+            pr_auc_by_year?: {
+                [key: string]: number;
+            } | null;
+            /**
+             * All Candidates
+             * @description Algorithm -> mean PR-AUC of its best configuration
+             */
+            all_candidates?: {
+                [key: string]: number;
+            } | null;
         };
         /** DatasetRequest */
         DatasetRequest: {
@@ -1423,12 +1742,43 @@ export interface components {
             /** Columns */
             columns: components["schemas"]["ColumnInfo"][];
             /** Periods */
-            periods: components["schemas"]["PeriodInfo"][];
+            periods: components["schemas"]["app__modules__eba_processing__presentation__schemas__PeriodInfo"][];
         };
         /** DeleteRequest */
         DeleteRequest: {
             /** Model Name */
             model_name: string;
+        };
+        /** DescriptiveCheck */
+        DescriptiveCheck: {
+            /** Group */
+            group: string;
+            /** Indicator */
+            indicator: string;
+            /** Source Row */
+            source_row: number;
+            /**
+             * Value
+             * @description Fraction (0.35 = 35%; LCR 2.5 = 250%)
+             */
+            value: number | null;
+            /**
+             * Limit
+             * @description Fraction, same unit as `value`
+             */
+            limit: number | null;
+            /** Limit Kind */
+            limit_kind: string;
+            /** Threshold Text */
+            threshold_text: string | null;
+            /** Breach */
+            breach: boolean | null;
+            /** Counted */
+            counted: boolean;
+            /** Note */
+            note: string | null;
+            /** Limit Source */
+            limit_source: string;
         };
         /** DroppedStaging */
         DroppedStaging: {
@@ -1437,6 +1787,64 @@ export interface components {
              * @description Number of staging tables dropped
              */
             dropped: number;
+        };
+        /**
+         * ExperimentConfig
+         * @description What the experiment was asked to do (a training request) or, for imported designs, how it was built.
+         */
+        ExperimentConfig: {
+            /** Target */
+            target?: string | null;
+            /** Grid */
+            grid?: string | null;
+            /** Feature Set */
+            feature_set?: string | null;
+            /** Content Hash */
+            content_hash?: string | null;
+            /** Label */
+            label?: string | null;
+            /**
+             * Tail Quantile
+             * @description fraction between 0 and 1 (0.19 = 19%)
+             */
+            tail_quantile?: number | null;
+            /** Algorithms */
+            algorithms?: string[] | null;
+            /** Seed */
+            seed?: number | null;
+            /** Folds */
+            folds?: number[] | null;
+            /** Budget */
+            budget?: number | null;
+            /** Thresholds */
+            thresholds?: string[] | null;
+            /** Design */
+            design?: string | null;
+            /** Features */
+            features?: string[] | null;
+        } & {
+            [key: string]: unknown;
+        };
+        /** ExperimentMetrics */
+        ExperimentMetrics: {
+            cv?: components["schemas"]["CvScores"] | null;
+            test?: components["schemas"]["TestMetricsFull"] | null;
+            /**
+             * Pooled
+             * @description T3 / training runs: pooled out-of-sample metrics (fractions)
+             */
+            pooled?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Final
+             * @description T3 / training runs: final test metrics (fractions)
+             */
+            final?: {
+                [key: string]: unknown;
+            } | null;
+        } & {
+            [key: string]: unknown;
         };
         /** ExperimentRequest */
         ExperimentRequest: {
@@ -1478,16 +1886,48 @@ export interface components {
             /** Thresholds */
             thresholds?: string[];
         };
-        /** ExperimentRow */
+        /**
+         * ExperimentRow
+         * @description A row of `ml_experiment` (`GET /api/ml/experiments`, `/experiments/{id}`).
+         */
         ExperimentRow: {
             /** Experiment Id */
             experiment_id: number;
             /** Dataset Id */
             dataset_id: number;
-            /** Status */
+            config: components["schemas"]["ExperimentConfig"];
+            /** Seed */
+            seed: number;
+            /** Folds */
+            folds: number[];
+            /** Budget */
+            budget: number;
+            /**
+             * Status
+             * @description queued | running | completed | failed | cancelled
+             */
             status: string;
-        } & {
-            [key: string]: unknown;
+            /**
+             * Progress
+             * @description Percent, 0-100 (not a fraction)
+             */
+            progress: number;
+            metrics?: components["schemas"]["ExperimentMetrics"] | null;
+            artifact_refs?: components["schemas"]["ArtifactRefs"] | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Protected */
+            protected: boolean;
+            /** Created By */
+            created_by?: number | null;
         };
         /** FeatureDefinition */
         FeatureDefinition: {
@@ -1707,6 +2147,53 @@ export interface components {
             /** Std */
             std?: number | null;
         };
+        /** HistoryAlert */
+        HistoryAlert: {
+            /** Setting */
+            setting: string;
+            /** Alert */
+            alert: boolean;
+        };
+        /** HistoryModel */
+        HistoryModel: {
+            /** Model Id */
+            model_id: number;
+            /** Name */
+            name: string;
+            /** Algorithm */
+            algorithm: string;
+            /** Status */
+            status: string;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "champion" | "evaluation model";
+        };
+        /** HistoryPeriod */
+        HistoryPeriod: {
+            /**
+             * Period End
+             * Format: date
+             */
+            period_end: string;
+            /**
+             * Score
+             * @description Probability, a fraction between 0 and 1
+             */
+            score: number;
+            /** Rank */
+            rank: number;
+            /** N Scored */
+            n_scored: number;
+            /**
+             * Percentile
+             * @description Percent, 0-100 (100 = highest score)
+             */
+            percentile: number;
+            /** Alerts */
+            alerts: components["schemas"]["HistoryAlert"][];
+        };
         /** ImportDetail */
         ImportDetail: {
             /** Import Id */
@@ -1793,6 +2280,44 @@ export interface components {
             rows: {
                 [key: string]: unknown;
             }[];
+        };
+        /**
+         * Indicators
+         * @description Every ratio is a FRACTION, not a percent: 0.2364 means 23.64%. Multiply by 100 to show a percent.
+         */
+        Indicators: {
+            /**
+             * Total Capital Ratio
+             * @description Fraction of risk-weighted assets (0.2364 = 23.64%)
+             */
+            total_capital_ratio: number | null;
+            /**
+             * Tier1 Ratio
+             * @description Fraction (0.2364 = 23.64%)
+             */
+            tier1_ratio: number | null;
+            /**
+             * Cet1 Ratio
+             * @description Fraction (0.2364 = 23.64%); in the old regime it equals the Tier 1 ratio
+             */
+            cet1_ratio: number | null;
+            /**
+             * Npl Ratio
+             * @description Fraction (0.0872 = 8.72%); BNM classification, not the EBA NPE definition
+             */
+            npl_ratio: number | null;
+            /**
+             * Leverage Ratio
+             * @description Fraction (0.10 = 10%)
+             */
+            leverage_ratio: number | null;
+            /**
+             * Lcr
+             * @description Fraction: 2.5 means 250%
+             */
+            lcr: number | null;
+            /** Lcr Definition */
+            lcr_definition: string | null;
         };
         /** IngestConfig */
         IngestConfig: {
@@ -1921,6 +2446,51 @@ export interface components {
             /** Finished At */
             finished_at?: string | null;
         };
+        /** LabelSpec */
+        LabelSpec: {
+            /** Name */
+            name: string;
+            /** Kind */
+            kind?: string | null;
+            /**
+             * Horizon
+             * @description Months
+             */
+            horizon?: number | null;
+            /**
+             * Tail
+             * @description Tail share of the weak-event definition, a fraction (0.05 = 5%)
+             */
+            tail?: number | null;
+            /** E3 */
+            e3?: boolean | null;
+            /** E3 Kind */
+            e3_kind?: string | null;
+            /** Exits */
+            exits?: boolean | null;
+            /** Drop Scope Changes */
+            drop_scope_changes?: boolean | null;
+        };
+        /** LicenceWithdrawal */
+        LicenceWithdrawal: {
+            /** Year */
+            year: number;
+            /**
+             * Date
+             * @description Full ISO date from config/bnm/banks.yaml; null when only the year is recorded
+             */
+            date?: string | null;
+            /**
+             * Note
+             * @description Plain-text description of the withdrawal
+             */
+            note: string;
+            /**
+             * Source Url
+             * @description URL of the NBM notice that records the withdrawal
+             */
+            source_url: string;
+        };
         /** LoadQueued */
         LoadQueued: {
             /** Job Id */
@@ -1955,7 +2525,10 @@ export interface components {
             labels: string[];
             /** Tail Quantiles */
             tail_quantiles: number[];
-            /** Top Alert Share */
+            /**
+             * Top Alert Share
+             * @description Share flagged per period, a fraction (0.1 = 10%)
+             */
             top_alert_share: number;
         };
         /** ManagedUser */
@@ -2005,20 +2578,375 @@ export interface components {
              */
             problem_types: components["schemas"]["ProblemType"][];
         };
-        /** ModelRow */
+        /** MlCase */
+        MlCase: {
+            /** Case Id */
+            case_id: string;
+            /** Regime */
+            regime: string;
+            /**
+             * Regime Start
+             * Format: date
+             */
+            regime_start: string;
+            /** Regime End */
+            regime_end: string | null;
+            /**
+             * Source Url
+             * @description BNM page that records the regime (config/bnm/ml_cases.yaml)
+             */
+            source_url: string;
+            /**
+             * Label
+             * @description Pre-specified descriptive label (docs/design/bnm_ml.md section 5); never a test
+             * @enum {string}
+             */
+            label: "consistent" | "inconsistent" | "inconclusive" | "not labelled" | "descriptive only";
+            /** Label Reason */
+            label_reason: string;
+            /** Pre Start Rows */
+            pre_start_rows: number;
+            /** Rows */
+            rows: components["schemas"]["MlCaseRow"][];
+        };
+        /** MlCaseRow */
+        MlCaseRow: {
+            /** Period */
+            period: string;
+            /**
+             * Phase
+             * @enum {string}
+             */
+            phase: "pre_start" | "in_regime";
+            /**
+             * Marker
+             * @description initial | intensive_supervision_from | early_intervention_from (escalation reached in this period)
+             */
+            marker: string;
+            /** Banks In Period */
+            banks_in_period: number;
+            /** Score */
+            score: number;
+            /** Rank */
+            rank: number;
+            /** Above Threshold */
+            above_threshold: boolean;
+            /**
+             * Comparison N
+             * @description Banks of the period under no listed regime, without this bank
+             */
+            comparison_n: number;
+            /** Comparison Median */
+            comparison_median: number | null;
+            /** Score Minus Comparison Median */
+            score_minus_comparison_median: number | null;
+            /**
+             * Comparison Note
+             * @description `no comparison group` when fewer than 3 comparison banks
+             */
+            comparison_note: string | null;
+        };
+        /** MlExploreResponse */
+        MlExploreResponse: {
+            /**
+             * Label
+             * @description Show next to every number of this response
+             * @constant
+             */
+            label: "experimental, EU model, not validated on Moldova";
+            /**
+             * Threshold
+             * @description EU operating point 0.172820 (F2-optimal on the T-7 out-of-fold validation predictions); not calibrated for Moldova
+             */
+            threshold: number;
+            /** Model */
+            model: string;
+            /** Bank Id */
+            bank_id: string;
+            /**
+             * Rows
+             * @description June and December rows, oldest first
+             */
+            rows: components["schemas"]["MlRow"][];
+            /**
+             * Cases
+             * @description Reference cases of this bank (BNM regimes); empty when it has none
+             */
+            cases: components["schemas"]["MlCase"][];
+            run: components["schemas"]["MlRun"];
+        };
+        /**
+         * MlRegime
+         * @description A listed regime (BNM page) the bank is under in that period: start <= period end <= end.
+         */
+        MlRegime: {
+            /** Case Id */
+            case_id: string;
+            /**
+             * Regime
+             * @description licence_withdrawal | special_then_intensive_supervision | special_supervision_then_early_intervention | early_intervention
+             */
+            regime: string;
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+            /**
+             * End
+             * @description null = open (licence withdrawal)
+             */
+            end: string | null;
+        };
+        /** MlRow */
+        MlRow: {
+            /**
+             * Period
+             * @description Quarter YYYYQn of the June/December quarter end (same format as /series)
+             */
+            period: string;
+            /**
+             * Score
+             * @description Score of the frozen EU model, 0-1. NOT a probability for Moldova
+             */
+            score: number;
+            /**
+             * Rank
+             * @description Rank inside the period, 1 = highest score; ties share the best rank
+             */
+            rank: number;
+            /**
+             * Banks In Period
+             * @description Banks scored in the period (10-14): the rank is out of this number
+             */
+            banks_in_period: number;
+            /**
+             * Above Threshold
+             * @description score >= `threshold` of the response (the EU operating point)
+             */
+            above_threshold: boolean;
+            /**
+             * Band Min
+             * @description Lowest score over the primary run and all sensitivity variants (S1 x4, S2, S3)
+             */
+            band_min: number;
+            /**
+             * Band Max
+             * @description Highest score over the primary run and all sensitivity variants
+             */
+            band_max: number;
+            /**
+             * Features Present
+             * @description Number of the 7 model features available for this row (the others were missing)
+             */
+            features_present: number;
+            /** @description Listed regime in this period, else null */
+            regime: components["schemas"]["MlRegime"] | null;
+        };
+        /** MlRun */
+        MlRun: {
+            /** Model Sha256 */
+            model_sha256: string;
+            /** Git Head */
+            git_head: string;
+        };
+        /**
+         * ModelCard
+         * @description The model card as stored. T-7 cards (champion and evaluation models) carry every field below; older designs (T3, stage 5c) carry
+         *     a subset (`label`, `tail_quantile`, `dataset_hash`, `operating_point`, `operating_point_f2`, `git_commit`, `space`, `r0_levels`, ...)
+         *     and any extra key they hold is passed through.
+         */
+        ModelCard: {
+            /**
+             * Design
+             * @description e.g. `T-7 final`; the post-hoc design, T3 is the pre-specified result
+             */
+            design?: string | null;
+            /** Design Full */
+            design_full?: string | null;
+            /**
+             * Role
+             * @description Set on evaluation models; the champion has no role (its `status` says champion)
+             */
+            role?: "evaluation model" | null;
+            /**
+             * Default Alert Mode
+             * @description Threshold setting shown by default, e.g. `top_10pct_per_period`
+             */
+            default_alert_mode?: string | null;
+            /**
+             * Top Alert Share
+             * @description Share flagged per period in `top_10pct_per_period`, fraction between 0 and 1 (0.19 = 19%)
+             */
+            top_alert_share?: number | null;
+            /**
+             * Operating Point
+             * @description Probability threshold of the fixed-threshold mode (0-1); null when the model has none
+             */
+            operating_point?: number | null;
+            /**
+             * Operating Point Name
+             * @description Threshold setting name of the fixed-threshold mode
+             */
+            operating_point_name?: string | null;
+            /** Operating Point Source */
+            operating_point_source?: string | null;
+            /** Operating Point Source File */
+            operating_point_source_file?: string | null;
+            /** Operating Point Source Sha256 */
+            operating_point_source_sha256?: string | null;
+            operating_point_validation?: components["schemas"]["OperatingPointValidation"] | null;
+            operating_point_test?: components["schemas"]["OperatingPointTest"] | null;
+            /**
+             * Operating Point F2
+             * @description T3 cards: the F2-optimal threshold
+             */
+            operating_point_f2?: number | null;
+            /** Algorithm */
+            algorithm?: string | null;
+            /**
+             * Format
+             * @description Artifact format, `joblib` or `xgboost_json`
+             */
+            format?: string | null;
+            /** Feature Set */
+            feature_set?: string | null;
+            /**
+             * Features
+             * @description `indicator:variant` columns the model reads
+             */
+            features?: string[] | null;
+            /** Label */
+            label?: string | null;
+            label_spec?: components["schemas"]["LabelSpec"] | null;
+            /** Grid */
+            grid?: string | null;
+            /** Hyperparameters */
+            hyperparameters?: {
+                [key: string]: unknown;
+            } | null;
+            seeds?: components["schemas"]["Seeds"] | null;
+            cv_scores?: components["schemas"]["CvScores"] | null;
+            test_metrics?: components["schemas"]["TestMetricsFull"] | null;
+            /** @description Training rows, events and the training period (start, end) */
+            training?: components["schemas"]["TrainingInfo"] | null;
+            /** Model Sha256 */
+            model_sha256?: string | null;
+            /** Dataset Sha256 */
+            dataset_sha256?: string | null;
+            /** Dataset File Sha256 */
+            dataset_file_sha256?: string | null;
+            /** Panel Hash */
+            panel_hash?: string | null;
+            /** Git Head */
+            git_head?: string | null;
+            /** Config Sha256 */
+            config_sha256?: {
+                [key: string]: string;
+            } | null;
+            /** Tail Quantile */
+            tail_quantile?: number | null;
+            /** Dataset Hash */
+            dataset_hash?: string | null;
+            /** Git Commit */
+            git_commit?: string | null;
+            /** Space */
+            space?: string | null;
+            /** R0 Levels */
+            r0_levels?: unknown;
+            /**
+             * Source
+             * @description Where the bundle came from (path)
+             */
+            source?: string | null;
+            /** Note */
+            note?: string | null;
+            /** Python */
+            python?: string | null;
+            /** Protected */
+            protected?: boolean | null;
+        } & {
+            [key: string]: unknown;
+        };
+        /**
+         * ModelRow
+         * @description A row of `ml_model` (`GET /api/ml/models`, `/models/{id}`).
+         */
         ModelRow: {
             /** Model Id */
             model_id: number;
             /** Experiment Id */
             experiment_id: number;
+            /** Name */
+            name: string;
+            /** Target */
+            target: string;
+            /** Grid */
+            grid: string;
+            /** Algorithm */
+            algorithm: string;
+            /** Hyperparameters */
+            hyperparameters?: {
+                [key: string]: unknown;
+            } | null;
+            /** Artifact Sha256 */
+            artifact_sha256?: string | null;
+            model_card?: components["schemas"]["ModelCard"] | null;
+            /**
+             * Status
+             * @description champion | validated | archived (and training states)
+             */
+            status: string;
+            /** Protected */
+            protected: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** ModelScore */
+        ModelScore: {
+            /** Model Id */
+            model_id: number;
+            /** Name */
+            name: string;
             /** Algorithm */
             algorithm: string;
             /** Status */
             status: string;
-            /** Protected */
-            protected: boolean;
-        } & {
-            [key: string]: unknown;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "champion" | "evaluation model";
+            /** Design */
+            design?: string | null;
+            test_metrics: components["schemas"]["TestMetrics"];
+            /**
+             * Score
+             * @description Probability, a fraction between 0 and 1 (not a percent); null when the model has no score for this bank and period
+             */
+            score?: number | null;
+            /**
+             * Rank
+             * @description 1 = highest score among the banks scored by this model in this period; ties share the best rank
+             */
+            rank?: number | null;
+            /**
+             * N Scored
+             * @description Banks scored by this model in this period
+             */
+            n_scored?: number | null;
+            /**
+             * Percentile
+             * @description PERCENT (0-100), unlike the other rates: 100 x (n_scored - rank) / (n_scored - 1); 100 for the highest score, 0 for the lowest, 100 when n_scored is 1
+             */
+            percentile?: number | null;
+            /** Alerts */
+            alerts: components["schemas"]["AlertSetting"][];
+            /** Contributions */
+            contributions: components["schemas"]["Contribution"][];
         };
         /** NewUser */
         NewUser: {
@@ -2031,6 +2959,16 @@ export interface components {
              * @default user
              */
             role: string;
+        };
+        /** NoScoreReason */
+        NoScoreReason: {
+            /**
+             * Code
+             * @enum {string}
+             */
+            code: "specialist_institution" | "not_a_scoring_period" | "missing_features" | "no_panel_row";
+            /** Message */
+            message: string;
         };
         /** NullAnalysis */
         NullAnalysis: {
@@ -2070,6 +3008,39 @@ export interface components {
             null_pct: {
                 [key: string]: number;
             };
+        };
+        /** OperatingPointTest */
+        OperatingPointTest: {
+            /** Rows */
+            rows?: number | null;
+            /** Events */
+            events?: number | null;
+            /** Alerts */
+            alerts?: number | null;
+            /** Caught */
+            caught?: number | null;
+            /**
+             * Precision
+             * @description fraction between 0 and 1 (0.19 = 19%)
+             */
+            precision?: number | null;
+            /**
+             * Recall
+             * @description fraction between 0 and 1 (0.19 = 19%)
+             */
+            recall?: number | null;
+        };
+        /** OperatingPointValidation */
+        OperatingPointValidation: {
+            /**
+             * F2 Oof
+             * @description F2 of the threshold on the out-of-fold validation predictions
+             */
+            f2_oof?: number | null;
+            /** Oof Rows */
+            oof_rows?: number | null;
+            /** Oof Events */
+            oof_events?: number | null;
         };
         /** PagedDatasets */
         PagedDatasets: {
@@ -2164,31 +3135,14 @@ export interface components {
             /** New Password */
             new_password: string;
         };
-        /** PeriodInfo */
-        PeriodInfo: {
-            /**
-             * Period
-             * @description As in the file (YYYYMM)
-             * @example 202006
-             */
-            period: string;
-            /** Year */
-            year: number;
-            /**
-             * Quarter
-             * @description 0 when the month is invalid
-             */
-            quarter: number;
-            /**
-             * Banks
-             * @description Distinct banks, aggregate bucket excluded
-             */
-            banks: number;
-            /**
-             * Rows
-             * @description Rows, aggregate bucket excluded
-             */
-            rows: number;
+        /** PeriodsResponse */
+        PeriodsResponse: {
+            run: components["schemas"]["RunInfo"];
+            source: components["schemas"]["Source"];
+            /** Notes */
+            notes: string[];
+            /** Periods */
+            periods: components["schemas"]["app__modules__bnm_view__presentation__schemas__PeriodInfo"][];
         };
         /** PredictionRow */
         PredictionRow: {
@@ -2200,7 +3154,10 @@ export interface components {
             period_end: unknown;
             /** Threshold Setting */
             threshold_setting: string;
-            /** Probability */
+            /**
+             * Probability
+             * @description Probability, a fraction between 0 and 1 (not a percent)
+             */
             probability: number;
             /** Alert */
             alert: boolean;
@@ -2365,6 +3322,38 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        /** ProfileInfo */
+        ProfileInfo: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Regulatory */
+            regulatory: boolean;
+            /** Name */
+            name?: string | null;
+        };
+        /** ProfileQuarter */
+        ProfileQuarter: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Regulatory */
+            regulatory: boolean;
+            /** Name */
+            name?: string | null;
+            /** Status */
+            status: string | null;
+            /** Reason */
+            reason?: string | null;
+            /** R0 Alert */
+            r0_alert?: boolean | null;
+            /** R1 Alert */
+            r1_alert?: boolean | null;
+            /** Rules */
+            rules: components["schemas"]["RuleDetail"][];
+        };
         /** ProfileResponse */
         ProfileResponse: {
             /** File Id */
@@ -2407,6 +3396,25 @@ export interface components {
             /** Rows Sov */
             rows_sov: number;
         };
+        /** QuarterResponse */
+        QuarterResponse: {
+            run: components["schemas"]["RunInfo"];
+            source: components["schemas"]["Source"];
+            /** Notes */
+            notes: string[];
+            bank: components["schemas"]["BankRef"];
+            /** Period */
+            period: string;
+            /** Regime */
+            regime: string;
+            indicators: components["schemas"]["Indicators"];
+            /** Profiles */
+            profiles: {
+                [key: string]: components["schemas"]["ProfileQuarter"];
+            };
+            /** Descriptive Checks */
+            descriptive_checks: components["schemas"]["DescriptiveCheck"][];
+        };
         /** QueueState */
         QueueState: {
             /** Pending */
@@ -2420,6 +3428,44 @@ export interface components {
              * @description Age of the oldest job still waiting
              */
             oldest_pending_seconds?: number | null;
+        };
+        /**
+         * RegulatoryLevel
+         * @description A regulatory level of the quarter's profile, as the profile file states it (fractions, like `indicators`).
+         */
+        RegulatoryLevel: {
+            /** Rule Id */
+            rule_id: string;
+            /**
+             * Indicator
+             * @description Key of `indicators` the level applies to, e.g. total_capital_ratio
+             */
+            indicator: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "minimum" | "buffer_band";
+            /**
+             * Level
+             * @description FRACTION like `indicators` (0.055 = 5.5%). minimum: the regulatory minimum; buffer_band: the level above which the conservation buffer is met
+             */
+            level: number;
+            /**
+             * Band From
+             * @description Fraction. buffer_band: the minimum of the same indicator (the band runs from there to `level`)
+             */
+            band_from?: number | null;
+            /**
+             * Source
+             * @description Regulation and paragraph, or the DRSB1 file label, from the profile file
+             */
+            source: string;
+            /**
+             * Status
+             * @description verified | to_verify, as recorded in the profile file
+             */
+            status?: string | null;
         };
         /** ReportQuarter */
         ReportQuarter: {
@@ -2444,6 +3490,26 @@ export interface components {
             /** Year */
             year: number;
         };
+        /** RuleDetail */
+        RuleDetail: {
+            /** Rule Id */
+            rule_id: string;
+            /** Family */
+            family: string | null;
+            /** Severity */
+            severity: number | null;
+            /**
+             * Value
+             * @description Input value of the rule, a fraction like `indicators`
+             */
+            value: number | null;
+            /** Threshold */
+            threshold: unknown;
+            /** Threshold Source */
+            threshold_source: string | null;
+            /** Threshold Status */
+            threshold_status: string | null;
+        };
         /** RuleInfo */
         RuleInfo: {
             /** Id */
@@ -2454,6 +3520,21 @@ export interface components {
             severity: string;
             /** Description */
             description: string;
+        };
+        /** RunInfo */
+        RunInfo: {
+            /** Kind */
+            kind: string;
+            /** Label */
+            label: string;
+            /** Directory */
+            directory: string;
+            /** Run Date */
+            run_date: string | null;
+            /** Source Sha256 */
+            source_sha256: string;
+            /** Head Commit */
+            head_commit?: string | null;
         };
         /** Scatter */
         Scatter: {
@@ -2525,6 +3606,46 @@ export interface components {
             /** Spearman */
             spearman?: number | null;
         };
+        /** Seeds */
+        Seeds: {
+            /** Model */
+            model: number;
+            /** Cv Groups */
+            cv_groups?: number | null;
+            /** Bootstrap */
+            bootstrap?: number | null;
+        };
+        /** SeriesPoint */
+        SeriesPoint: {
+            /** Period */
+            period: string;
+            /** Regime */
+            regime: string;
+            indicators: components["schemas"]["Indicators"];
+            /**
+             * Minima Profile
+             * @description Profile of this quarter's regime, e.g. `bnm_basel3 v1`
+             */
+            minima_profile: string;
+            /** Minima */
+            minima: components["schemas"]["RegulatoryLevel"][];
+            /** Status */
+            status: {
+                [key: string]: components["schemas"]["StatusCell"] | null;
+            };
+        };
+        /** SeriesResponse */
+        SeriesResponse: {
+            run: components["schemas"]["RunInfo"];
+            source: components["schemas"]["Source"];
+            /** Notes */
+            notes: string[];
+            bank: components["schemas"]["BankRef"];
+            /** Profiles */
+            profiles: components["schemas"]["ProfileInfo"][];
+            /** Series */
+            series: components["schemas"]["SeriesPoint"][];
+        };
         /**
          * SessionOut
          * @description Cookie login: the tokens are in HttpOnly cookies; `csrf_token` goes into the X-CSRF-Token header of every POST/PUT/PATCH/DELETE.
@@ -2539,12 +3660,164 @@ export interface components {
              */
             access_expires_in: number;
         };
+        /** Source */
+        Source: {
+            /** Name */
+            name: string;
+            /** Report */
+            report: string;
+            /** Url */
+            url: string;
+            /** Export */
+            export: {
+                [key: string]: unknown;
+            };
+            /** Download Date */
+            download_date: string;
+            /** File */
+            file: string;
+            /** Sha256 */
+            sha256: string;
+            /** H4 Run Baseline Commit */
+            h4_run_baseline_commit: string;
+        };
+        /** StatusBank */
+        StatusBank: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Status */
+            status: string;
+            /** Reason */
+            reason: string;
+            /** R0 Alert */
+            r0_alert: boolean;
+            /** R1 Alert */
+            r1_alert: boolean;
+            /** Triggered Rules */
+            triggered_rules: string[];
+        };
+        /** StatusCell */
+        StatusCell: {
+            /** Status */
+            status: string | null;
+            /** Reason */
+            reason?: string | null;
+            /** R0 Alert */
+            r0_alert?: boolean | null;
+            /** R1 Alert */
+            r1_alert?: boolean | null;
+        };
+        /** StatusResponse */
+        StatusResponse: {
+            run: components["schemas"]["RunInfo"];
+            source: components["schemas"]["Source"];
+            /** Notes */
+            notes: string[];
+            profile: components["schemas"]["ProfileInfo"];
+            /** Period */
+            period: string;
+            /** Regime */
+            regime: string;
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            };
+            /** Banks */
+            banks: components["schemas"]["StatusBank"][];
+        };
+        /**
+         * TestMetrics
+         * @description Subset of the model card's test metrics (post-hoc T-7 design: wide intervals, read with `ci_bank`). All rates are fractions
+         *     between 0 and 1 (0.19 = 19%), not percents.
+         */
+        TestMetrics: {
+            /** Roc Auc */
+            roc_auc?: number | null;
+            /** Pr Auc */
+            pr_auc?: number | null;
+            /**
+             * Recall Top10
+             * @description Fraction (0.38 = 38%)
+             */
+            recall_top10?: number | null;
+            /**
+             * Precision Top10
+             * @description Fraction (0.15 = 15%)
+             */
+            precision_top10?: number | null;
+            /**
+             * Base Rate
+             * @description Share of events in the test rows, a fraction
+             */
+            base_rate?: number | null;
+            ci_bank?: components["schemas"]["CiBank"] | null;
+            /** N Events */
+            n_events?: number | null;
+        };
+        /**
+         * TestMetricsFull
+         * @description Test-period metrics of a model. Ratios and rates are fractions (0.38 = 38%); `ci_*` are 95% bootstrap intervals [low, high].
+         */
+        TestMetricsFull: {
+            /** Roc Auc */
+            roc_auc?: number | null;
+            /** Pr Auc */
+            pr_auc?: number | null;
+            /**
+             * Base Rate
+             * @description Share of events in the test rows, fraction between 0 and 1 (0.19 = 19%)
+             */
+            base_rate?: number | null;
+            /** Brier */
+            brier?: number | null;
+            /**
+             * Recall Top10
+             * @description Share of events in the top 10% of scores, fraction between 0 and 1 (0.19 = 19%)
+             */
+            recall_top10?: number | null;
+            /**
+             * Precision Top10
+             * @description Share of the top 10% that are events, fraction between 0 and 1 (0.19 = 19%)
+             */
+            precision_top10?: number | null;
+            /** @description Bank-cluster bootstrap intervals */
+            ci_bank?: components["schemas"]["CiBank"] | null;
+            /** @description Country-cluster bootstrap intervals */
+            ci_country?: components["schemas"]["CiBank"] | null;
+            /** N Rows */
+            n_rows?: number | null;
+            /** N Events */
+            n_events?: number | null;
+            /** N Banks */
+            n_banks?: number | null;
+            /** N Countries */
+            n_countries?: number | null;
+        };
         /** TopValue */
         TopValue: {
             /** Value */
             value: string | null;
             /** Count */
             count: number;
+        };
+        /** TrainingInfo */
+        TrainingInfo: {
+            /** Rows */
+            rows: number;
+            /** Events */
+            events: number;
+            /**
+             * Start
+             * @description First training period (ISO date)
+             */
+            start?: string | null;
+            /**
+             * End
+             * @description Last training period (ISO date)
+             */
+            end?: string | null;
         };
         /** UserChange */
         UserChange: {
@@ -2638,6 +3911,39 @@ export interface components {
             lo: number;
             /** Hi */
             hi: number;
+        };
+        /** PeriodInfo */
+        app__modules__bnm_view__presentation__schemas__PeriodInfo: {
+            /** Period */
+            period: string;
+            /** Regime */
+            regime: string;
+        };
+        /** PeriodInfo */
+        app__modules__eba_processing__presentation__schemas__PeriodInfo: {
+            /**
+             * Period
+             * @description As in the file (YYYYMM)
+             * @example 202006
+             */
+            period: string;
+            /** Year */
+            year: number;
+            /**
+             * Quarter
+             * @description 0 when the month is invalid
+             */
+            quarter: number;
+            /**
+             * Banks
+             * @description Distinct banks, aggregate bucket excluded
+             */
+            banks: number;
+            /**
+             * Rows
+             * @description Rows, aggregate bucket excluded
+             */
+            rows: number;
         };
     };
     responses: never;
@@ -5402,6 +6708,378 @@ export interface operations {
             };
             /** @description Invalid request or parameter */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_ml_bank_scores: {
+        parameters: {
+            query?: {
+                /** @description YYYY-MM; default: the latest period in which the bank has a score (else the latest scored period) */
+                period?: string | null;
+            };
+            header?: never;
+            path: {
+                bank_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankScores"];
+                };
+            };
+            /** @description Error */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid request or parameter */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_ml_bank_history: {
+        parameters: {
+            query?: {
+                /** @description default: the champion */
+                model_id?: number | null;
+            };
+            header?: never;
+            path: {
+                bank_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankHistory"];
+                };
+            };
+            /** @description Error */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid request or parameter */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_bnm_banks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BanksResponse"];
+                };
+            };
+            /** @description Service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_bnm_periods: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PeriodsResponse"];
+                };
+            };
+            /** @description Service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_bnm_status: {
+        parameters: {
+            query?: {
+                /** @description legal (BNM regulatory) or npl_eba (sensitivity, non-regulatory) */
+                profile?: string;
+                /** @description Quarter YYYYQn; default: the latest quarter */
+                period?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatusResponse"];
+                };
+            };
+            /** @description `bnm-no-data`: the run has no data for the requested quarter (show a plain message); `not-found`: unknown bank */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid request or parameter */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_bnm_bank_series: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bank_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeriesResponse"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid request or parameter */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_bnm_bank_quarter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bank_id: string;
+                /** @description Quarter, e.g. 2015Q1 */
+                period: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuarterResponse"];
+                };
+            };
+            /** @description `bnm-no-data`: the run has no data for the requested quarter (show a plain message); `not-found`: unknown bank */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid request or parameter */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_bnm_bank_ml_explore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bank_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MlExploreResponse"];
+                };
+            };
+            /** @description `bnm-no-data`: the run has no data for the requested quarter (show a plain message); `not-found`: unknown bank */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid request or parameter */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Service unavailable */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
