@@ -4,6 +4,7 @@ import { api } from "../../api/client";
 import { useAsync } from "../../hooks/useAsync";
 import { Spinner } from "../../components/Common";
 import { BankState, StatusBadge } from "./BankState";
+import { MlPanel } from "./ml/MlPanel";
 import { LevelsTable } from "./LevelsTable";
 import { QuarterDetail } from "./QuarterDetail";
 import { BnmError, RunNotes } from "./RunNotes";
@@ -50,6 +51,7 @@ export function BnmBankPage() {
             </label>
             {quarter.data && <QuarterDetail q={quarter.data} />}
           </section>
+          <MlPanel bankId={id} />
           <RunNotes run={s.run} notes={s.notes} />
         </>
       )}

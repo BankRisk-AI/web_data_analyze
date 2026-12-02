@@ -84,3 +84,8 @@ export function settingLabel(setting: string): string {
   }
   return setting.replace(/_/g, " ");
 }
+
+/** `n/a` for null, otherwise 3 significant digits (min/mean/max). */
+export function sig3(v: number | null | undefined): string {
+  return nb(v) ? String(Number(v.toPrecision(3))) : "n/a";
+}
