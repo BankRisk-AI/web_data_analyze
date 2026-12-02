@@ -1,6 +1,13 @@
 # Current Project State
 
 ## Current work
+FE-3b done (2026-12-02): openapi.yaml has strict public schemas;
+generated.ts regenerated; charts/profile use the typed shapes
+(shape.ts deleted; AmountStats.tsx, sig3 in lib/format.ts).
+191 tests pass, typecheck ok, build ok. No lint script in repo.
+Legacy PublicProfile/Histogram/Scatter in api/types.ts + client.ts
+are still free-form (unused by the pages; not removed).
+
 FE-3 done (2026-12-02): BNM ML panel (src/pages/bnm/ml/, /bnm/:id),
 /public charts (src/components/charts, src/components/dataset),
 /system fixed. Root cause: page called GET /health (public, only
@@ -8,9 +15,7 @@ FE-3 done (2026-12-02): BNM ML panel (src/pages/bnm/ml/, /bnm/:id),
 GET /health/details, sections independent (src/pages/system/).
 New endpoint modules src/api/publicData.ts, bnmMl.ts (types from
 generated.ts, regenerated). PublicPages.tsx split into
-src/pages/public/. 186 tests pass. Unverified live (no login): shape
-of histogram bins / scatter points / profile columns (openapi has
-free-form objects; read tolerantly in charts/shape.ts).
+src/pages/public/. 186 tests pass. Live shape of public analysis bodies still unverified (no login).
 client.ts still has long lines (only `export { request, withQuery }`
 added).
 

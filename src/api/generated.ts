@@ -2059,16 +2059,17 @@ export interface components {
             item: string;
             /** Period */
             period: string;
-            /** Rows */
+            /**
+             * Rows
+             * @description Rows of the item and period
+             */
             rows: number;
-            /** Bins */
-            bins: {
-                [key: string]: unknown;
-            }[];
-            /** Stats */
-            stats: {
-                [key: string]: unknown;
-            };
+            /**
+             * Bins
+             * @description Empty when there are no rows or every amount is the same
+             */
+            bins: components["schemas"]["PublicHistogramBin"][];
+            stats: components["schemas"]["PublicAmountStats"];
         };
         /** HistogramBin */
         HistogramBin: {
@@ -3314,13 +3315,8 @@ export interface components {
             /** Rows */
             rows: number;
             /** Columns */
-            columns: {
-                [key: string]: unknown;
-            }[];
-            /** Amount */
-            amount: {
-                [key: string]: unknown;
-            };
+            columns: components["schemas"]["PublicProfileColumn"][];
+            amount: components["schemas"]["PublicAmountStats"];
         };
         /** ProfileInfo */
         ProfileInfo: {
@@ -3366,6 +3362,18 @@ export interface components {
             /** Elapsed Ms */
             elapsed_ms: number;
         };
+        /**
+         * PublicAmountStats
+         * @description Statistics of `amount`; all null when the selection is empty or every amount is NULL.
+         */
+        PublicAmountStats: {
+            /** Min */
+            min: number | null;
+            /** Max */
+            max: number | null;
+            /** Mean */
+            mean: number | null;
+        };
         /** PublicHealth */
         PublicHealth: {
             /**
@@ -3374,6 +3382,21 @@ export interface components {
              * @example ok
              */
             status: string;
+        };
+        /** PublicHistogramBin */
+        PublicHistogramBin: {
+            /**
+             * X0
+             * @description Lower edge of the bin
+             */
+            x0: number;
+            /**
+             * X1
+             * @description Upper edge of the bin (equal-width bins from min to max)
+             */
+            x1: number;
+            /** Count */
+            count: number;
         };
         /** PublicPeriod */
         PublicPeriod: {
@@ -3395,6 +3418,39 @@ export interface components {
             rows_mrk: number;
             /** Rows Sov */
             rows_sov: number;
+        };
+        /** PublicProfileColumn */
+        PublicProfileColumn: {
+            /**
+             * Name
+             * @description Column of the public view
+             */
+            name: string;
+            /**
+             * Nulls
+             * @description Rows of the version where the column is NULL
+             */
+            nulls: number;
+            /**
+             * Distinct
+             * @description Distinct non-NULL values of the column in the version
+             */
+            distinct: number;
+        };
+        /** PublicScatterPoint */
+        PublicScatterPoint: {
+            /** Lei Code */
+            lei_code: string;
+            /**
+             * X
+             * @description Amount of item_x (NULL when the source amount is empty)
+             */
+            x: number | null;
+            /**
+             * Y
+             * @description Amount of item_y (NULL when the source amount is empty)
+             */
+            y: number | null;
         };
         /** QuarterResponse */
         QuarterResponse: {
@@ -3549,9 +3605,7 @@ export interface components {
             /** Period */
             period: string;
             /** Points */
-            points: {
-                [key: string]: unknown;
-            }[];
+            points: components["schemas"]["PublicScatterPoint"][];
         };
         /** ScatterAxis */
         ScatterAxis: {

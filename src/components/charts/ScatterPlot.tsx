@@ -2,12 +2,12 @@ import {
   CartesianGrid, ResponsiveContainer, Scatter, ScatterChart, Tooltip,
   XAxis, YAxis,
 } from "recharts";
-import { scatterDots, type Dot } from "./shape";
+import type { Scatter as ScatterData } from "../../api/publicData";
 
-interface Props {
-  points: Record<string, unknown>[]; itemX: string; itemY: string;
-  period: string;
-}
+interface Dot { lei_code: string; x: number; y: number }
+type Pt = ScatterData["points"][number];
+
+const complete = (p: Pt): p is Dot => p.x !== null && p.y !== null;
 
 function Tip({ active, payload, itemX, itemY }: {
   active?: boolean; payload?: { payload: Dot }[];
@@ -18,22 +18,27 @@ function Tip({ active, payload, itemX, itemY }: {
   return (
     <div role="tooltip" style={{ background: "#fff", padding: 8,
       border: "1px solid #dbe3eb", borderRadius: 6 }}>
-      {d.name && <strong>{d.name}</strong>}
+      <strong>{d.lei_code}</strong>
       <div>{itemX}: {d.x}</div><div>{itemY}: {d.y}</div>
     </div>
   );
 }
 
-export function ScatterPlot({ points, itemX, itemY, period }: Props) {
-  const dots = scatterDots(points, itemX, itemY);
+export function ScatterPlot({ data }: { data: ScatterData }) {
+  const { item_x: itemX, item_y: itemY, period } = data;
+  const dots = data.points.filter(complete);
+  const missing = data.points.length - dots.length;
   const caption = `${itemX} × ${itemY} · period ${period}`;
+  const note = missing > 0
+    && <p className="muted">{missing} points without values</p>;
   if (!dots.length) {
-    return <p className="muted" role="status">
-      No points for {caption}.</p>;
+    return <><p className="muted" role="status">
+      No points for {caption}.</p>{note}</>;
   }
   return (
     <figure>
       <figcaption>{caption} · {dots.length} points</figcaption>
+      {note}
       <div role="img" data-testid="scatter"
         aria-label={`Scatter plot of ${caption}, ${dots.length} points; `
           + "the values are in the table below."}>
@@ -51,10 +56,10 @@ export function ScatterPlot({ points, itemX, itemY, period }: Props) {
       <details>
         <summary>Show the points as a table</summary>
         <table aria-label="Scatter points">
-          <thead><tr><th>Bank</th><th className="num">{itemX}</th>
+          <thead><tr><th>LEI</th><th className="num">{itemX}</th>
             <th className="num">{itemY}</th></tr></thead>
           <tbody>{dots.slice(0, 200).map((d, i) => (
-            <tr key={i}><td>{d.name ?? "-"}</td>
+            <tr key={i}><td>{d.lei_code}</td>
               <td className="num">{d.x}</td>
               <td className="num">{d.y}</td></tr>))}
           </tbody>

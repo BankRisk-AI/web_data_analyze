@@ -43,8 +43,7 @@ export function HistogramView({ c }: { c: Ctx }) {
       </div>
       <ErrorBox error={q.error} />
       {q.loading && <Spinner />}
-      {q.data && <HistogramChart bins={q.data.bins} item={q.data.item}
-        period={q.data.period} rows={q.data.rows} />}
+      {q.data && <HistogramChart data={q.data} />}
       {!run && <p className="muted">Choose an item code to draw its
         distribution.</p>}
     </section>
@@ -113,8 +112,7 @@ export function ScatterView({ c }: { c: Ctx }) {
       </div>
       <ErrorBox error={q.error} />
       {q.loading && <Spinner />}
-      {q.data && <ScatterPlot points={q.data.points} itemX={q.data.item_x}
-        itemY={q.data.item_y} period={q.data.period} />}
+      {q.data && <ScatterPlot data={q.data} />}
       {!run && <p className="muted">Choose two item codes.</p>}
     </section>
   );

@@ -2,17 +2,16 @@ import {
   Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis,
   YAxis,
 } from "recharts";
-import { histogramBars } from "./shape";
+import type { Histogram } from "../../api/publicData";
+import { AmountStats } from "./AmountStats";
 
-interface Props {
-  bins: Record<string, unknown>[]; item: string; period: string;
-  rows?: number;
-}
+const label = (b: { x0: number; x1: number }) => `${b.x0} – ${b.x1}`;
 
-export function HistogramChart({ bins, item, period, rows }: Props) {
-  const bars = histogramBars(bins);
+export function HistogramChart({ data }: { data: Histogram }) {
+  const { item, period, rows, stats } = data;
+  const bars = data.bins.map((b) => ({ ...b, label: label(b) }));
   const caption = `Item ${item} · period ${period}`
-    + (rows === undefined ? "" : ` · ${rows.toLocaleString()} rows`);
+    + ` · ${rows.toLocaleString()} rows`;
   if (!bars.length) {
     return <p className="muted" role="status">
       No histogram data for {caption}.</p>;
@@ -20,6 +19,7 @@ export function HistogramChart({ bins, item, period, rows }: Props) {
   return (
     <figure>
       <figcaption>{caption}</figcaption>
+      <AmountStats stats={stats} />
       <div role="img" data-testid="histogram"
         aria-label={`Histogram of ${caption}, ${bars.length} bins; `
           + "the values are in the table below."}>

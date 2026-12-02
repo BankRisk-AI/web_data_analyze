@@ -3,7 +3,9 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import { matchPeriod, toYYYYMM } from "../lib/periodMatch";
-import { histogramBars, scatterDots } from "../components/charts/shape";
+import { HistogramChart } from "../components/charts/HistogramChart";
+import { ScatterPlot } from "../components/charts/ScatterPlot";
+import type { Histogram, Scatter } from "../api/publicData";
 import { PublicExplorePage } from "../pages/public/PublicExplorePage";
 import { mockFetch } from "./helpers";
 
@@ -44,17 +46,64 @@ describe("period matching", () => {
   });
 });
 
-describe("chart shapes", () => {
-  it("reads bins and drops unreadable ones", () => {
-    expect(histogramBars([{ lower: 0, upper: 10, count: 3 },
-      { nope: 1 }, { bin_start: 10, bin_end: 20, count: "4" }]))
-      .toEqual([{ label: "0 - 10", count: 3 },
-        { label: "10 - 20", count: 4 }]);
+const stats = { min: 1, max: 1234.5678, mean: 0.123456 };
+const hist = (over: Partial<Histogram> = {}): Histogram => ({
+  version_id: 7, dataset: "cre", item: "2521001", period: "202409",
+  rows: 9, stats, bins: [{ x0: 0, x1: 5, count: 4 },
+    { x0: 5, x1: 10, count: 5 }], ...over });
+const scatter = (points: Scatter["points"]): Scatter => ({
+  version_id: 7, dataset: "cre", item_x: "A", item_y: "B",
+  period: "202409", points });
+
+describe("HistogramChart", () => {
+  it("one row per bin, labelled x0 – x1, with 3-digit stats", () => {
+    render(<HistogramChart data={hist()} />);
+    const t = screen.getByRole("table", { hidden: true,
+      name: "Histogram bins" });
+    expect(t).toHaveTextContent("0 – 5");
+    expect(t).toHaveTextContent("5 – 10");
+    expect(screen.getByText(/9 rows/)).toBeInTheDocument();
+    expect(screen.getByText(/min 1 \/ mean 0\.123 \/ max 1230/))
+      .toBeInTheDocument();
   });
-  it("reads points with a bank name", () => {
-    expect(scatterDots([{ x: 1, y: 2, bank_name: "A" }, { a: 3, b: 4 },
-      { x: 1 }], "a", "b")).toEqual([
-      { x: 1, y: 2, name: "A" }, { x: 3, y: 4, name: null }]);
+  it("shows n/a for null stats", () => {
+    render(<HistogramChart data={hist({
+      stats: { min: null, max: null, mean: null } })} />);
+    expect(screen.getByText(/min n\/a \/ mean n\/a \/ max n\/a/))
+      .toBeInTheDocument();
+  });
+  it("says so when there are no bins", () => {
+    render(<HistogramChart data={hist({ bins: [], rows: 0 })} />);
+    expect(screen.getByRole("status"))
+      .toHaveTextContent("No histogram data");
+    expect(screen.queryByTestId("histogram")).toBeNull();
+  });
+});
+
+describe("ScatterPlot", () => {
+  it("plots complete points only and counts the others", () => {
+    render(<ScatterPlot data={scatter([
+      { lei_code: "LEI1", x: 1, y: 2 },
+      { lei_code: "LEI2", x: null, y: 3 },
+      { lei_code: "LEI3", x: 4, y: null }])} />);
+    const t = screen.getByRole("table", { hidden: true,
+      name: "Scatter points" });
+    expect(t).toHaveTextContent("LEI1");
+    expect(t).not.toHaveTextContent("LEI2");
+    expect(t).not.toHaveTextContent("LEI3");
+    expect(screen.getByText("2 points without values"))
+      .toBeInTheDocument();
+    expect(screen.getByText(/· 1 points/)).toBeInTheDocument();
+  });
+  it("handles no points and all-null points", () => {
+    const { rerender } = render(<ScatterPlot data={scatter([])} />);
+    expect(screen.getByRole("status")).toHaveTextContent("No points");
+    expect(screen.queryByText(/without values/)).toBeNull();
+    rerender(<ScatterPlot data={scatter([
+      { lei_code: "L", x: null, y: null }])} />);
+    expect(screen.getByRole("status")).toHaveTextContent("No points");
+    expect(screen.getByText("1 points without values"))
+      .toBeInTheDocument();
   });
 });
 
@@ -108,8 +157,8 @@ describe("PublicExplorePage", () => {
   it("shows a histogram chart and an error state", async () => {
     mockFetch(routes({
       [`GET ${V}/histogram`]: () => ({ version_id: 7, dataset: "cre",
-        item: "2521001", period: "202409", rows: 9, stats: {},
-        bins: [{ lower: 0, upper: 5, count: 4 }] }),
+        item: "2521001", period: "202409", rows: 9, stats,
+        bins: [{ x0: 0, x1: 5, count: 4 }] }),
       [`GET ${V}/profile`]: () => ({ status: 422, body: {
         status: 422, type: "invalid", title: "Invalid", message: "bad",
         request_id: "r" } }),
@@ -124,5 +173,20 @@ describe("PublicExplorePage", () => {
     expect(await screen.findByTestId("histogram")).toBeInTheDocument();
     expect(screen.getByText(/Item 2521001 · period 202409/))
       .toBeInTheDocument();
+  });
+  it("shows the profile as a table with an amount line", async () => {
+    mockFetch(routes({ [`GET ${V}/profile`]: () => ({
+      version_id: 7, dataset: "cre", rows: 3,
+      columns: [{ name: "bank", nulls: 0, distinct: 2 },
+        { name: "amount", nulls: 1, distinct: 5 }],
+      amount: { min: null, max: null, mean: null } }) }));
+    const user = await open();
+    await user.click(screen.getByRole("tab", { name: "profile" }));
+    const t = await screen.findByRole("table", { name: "Column profile" });
+    expect(t).toHaveTextContent("Nulls");
+    expect(t).toHaveTextContent("amount");
+    expect(screen.getByText(/min n\/a \/ mean n\/a/))
+      .toBeInTheDocument();
+    expect(document.querySelector("pre")).toBeNull();
   });
 });

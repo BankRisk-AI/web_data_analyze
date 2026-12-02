@@ -68,4 +68,21 @@ describe("SystemPage", () => {
     await user.click(screen.getByRole("tab", { name: "profile" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("No profile");
   });
+  it("shows a typed profile with null amount stats", async () => {
+    mockFetch({ ...ok,
+      "GET /public/versions/7/datasets/oth/preview": () => ({
+        version_id: 7, dataset: "oth", columns: ["bank"], rows: [],
+        total: 0, page: 1, page_size: 10, pages: 0 }),
+      "GET /public/versions/7/datasets/oth/profile": () => ({
+        version_id: 7, dataset: "oth", rows: 0, columns: [],
+        amount: { min: null, max: null, mean: null } }),
+    });
+    const user = userEvent.setup(); page();
+    await user.selectOptions(await screen.findByLabelText("Dataset"), "oth");
+    await user.click(screen.getByRole("tab", { name: "profile" }));
+    expect(await screen.findByText("No column profile."))
+      .toBeInTheDocument();
+    expect(screen.getByText(/min n\/a \/ mean n\/a \/ max n\/a/))
+      .toBeInTheDocument();
+  });
 });
